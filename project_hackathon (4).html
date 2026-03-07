@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildAI Pro — Smart Construction Planning</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4f8;--bg2:#e8eef5;--bg3:#dde5ee;
+  --card:#ffffff;--card2:#f5f8fc;--border:#d0dbe8;--border2:#b8c8da;
+  --ink:#0d1c2e;--text:#1e3148;--muted:#5a7a95;--muted2:#8ba3bc;
+  --gold:#d4860a;--gold2:#f0a500;--goldg:rgba(212,134,10,0.1);--goldgg:rgba(212,134,10,0.22);
+  --cyan:#0078d4;--cyang:rgba(0,120,212,0.1);
+  --green:#0a7c4f;--greeng:rgba(10,124,79,0.1);
+  --violet:#6d28d9;--violetg:rgba(109,40,217,0.1);
+  --rose:#c0392b;--roseg:rgba(192,57,43,0.1);
+  --amber:#b45309;--amberg:rgba(180,83,9,0.1);
+  --r:10px;--r2:16px;--sh:0 2px 16px rgba(0,0,0,0.08);--sh2:0 8px 32px rgba(0,0,0,0.12);
+}
+html{scroll-behavior:smooth;height:100%}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;line-height:1.65;overflow-x:hidden;min-height:100vh}
+.hidden{display:none!important}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes slideR{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideL{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* INPUTS */
+input,select,textarea{
+  background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);
+  padding:10px 14px;color:var(--text);font-family:'Outfit',sans-serif;
+  font-size:14px;width:100%;transition:all .2s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyang)}
+input::placeholder,textarea::placeholder{color:var(--muted2)}
+select option{background:var(--card);color:var(--text)}
+label.lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px}
+
+/* BUTTONS */
+.btn{border:none;border-radius:var(--r);padding:11px 22px;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:linear-gradient(135deg,#d4860a,#b87010);color:#fff;box-shadow:0 3px 14px rgba(212,134,10,0.35)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(212,134,10,0.45)}
+.btn-secondary{background:var(--cyang);border:1.5px solid rgba(0,120,212,0.3);color:var(--cyan)}
+.btn-secondary:hover{background:var(--cyan);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-danger{background:var(--roseg);border:1.5px solid rgba(192,57,43,0.3);color:var(--rose)}
+.btn-full{width:100%;justify-content:center;padding:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-lg{padding:14px 30px;font-size:15px;border-radius:13px}
+.btn-sm{padding:6px 14px;font-size:12px;border-radius:8px}
+
+/* PAGE SYSTEM */
+.page{display:none;min-height:100vh}
+.page.active{display:block;animation:fadeIn .3s ease}
+#pgLogin.active{display:flex}
+
+/* PAGE HEADER */
+.page-header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,0.92);backdrop-filter:blur(18px);
+  border-bottom:1.5px solid var(--border);
+  padding:0 32px;height:62px;
+  display:flex;align-items:center;gap:16px;
+  box-shadow:0 1px 8px rgba(0,0,0,0.06);
+}
+.ph-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;text-decoration:none;color:var(--ink)}
+.ph-brand-dot{width:9px;height:9px;border-radius:50%;background:var(--gold2);box-shadow:0 0 10px rgba(240,165,0,.6)}
+.ph-brand em{color:var(--gold2);font-style:normal}
+.ph-steps{display:flex;align-items:center;gap:5px;margin:0 auto;flex-wrap:nowrap}
+.ph-step{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted2);cursor:pointer;padding:5px 10px;border-radius:8px;transition:all .2s;white-space:nowrap}
+.ph-step.done{color:var(--green)}
+.ph-step.active{color:var(--cyan);background:var(--cyang)}
+.ph-step .step-num{width:20px;height:20px;border-radius:50%;background:var(--bg2);border:1.5px solid var(--border);font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ph-step.done .step-num{background:var(--greeng);border-color:rgba(10,124,79,.3);color:var(--green)}
+.ph-step.active .step-num{background:var(--cyang);border-color:rgba(0,120,212,.3);color:var(--cyan)}
+.ph-sep{width:20px;height:1.5px;background:var(--border);flex-shrink:0}
+.ph-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ph-user{background:var(--goldg);color:var(--gold);padding:4px 13px;border-radius:20px;font-size:13px;font-weight:700;border:1.5px solid var(--goldgg)}
+.ph-logout{background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:4px 12px;border-radius:8px;font-size:13px;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif}
+.ph-logout:hover{border-color:var(--rose);color:var(--rose)}
+
+/* PAGE NAV */
+.page-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 40px;border-top:1.5px solid var(--border);
+  background:rgba(255,255,255,0.8);backdrop-filter:blur(10px);
+}
+.page-nav-info{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.page-nav-info strong{color:var(--text)}
+
+/* BODY CONTAINERS */
+.page-body{max-width:1280px;margin:0 auto;padding:36px 32px}
+.page-body-wide{max-width:1500px;margin:0 auto;padding:36px 32px}
+.page-title{margin-bottom:32px}
+.page-title h1{font-size:clamp(24px,3vw,36px);font-weight:800;margin-bottom:6px;letter-spacing:-.5px;color:var(--ink)}
+.page-title h1 span{color:var(--gold2)}
+.page-title p{color:var(--muted);font-size:14px}
+
+/* CARDS */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r2);padding:26px;box-shadow:var(--sh)}
+.card-sm{background:var(--card2);border:1.5px solid var(--border);border-radius:var(--r);padding:16px}
+.card-hd{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.card-hd em{font-style:normal;font-size:15px}
+
+/* GRID HELPERS */
+.fgroup{margin-bottom:16px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+@media(max-width:700px){.r2,.r3{grid-template-columns:1fr}}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:#fff;border:1.5px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:13px;box-shadow:var(--sh2);animation:up .3s ease;max-width:320px;color:var(--text)}
+#toast.ok{border-color:var(--green);color:var(--green)}
+#toast.bad{border-color:var(--rose);color:var(--rose)}
+#toast.info{border-color:var(--cyan);color:var(--cyan)}
+
+/* LOADING */
+#loadingOverlay{position:fixed;inset:0;z-index:8000;background:rgba(240,244,248,.9);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.loader{width:44px;height:44px;border:3px solid var(--border2);border-top-color:var(--gold2);border-radius:50%;animation:spin .8s linear infinite}
+#loadingOverlay p{color:var(--muted);font-size:14px}
+
+/* ═══ PAGE 1: LOGIN ═══ */
+#pgLogin{align-items:center;justify-content:center;min-height:100vh;padding:20px;background:linear-gradient(135deg,#e8f0fa 0%,#f0f4f8 50%,#eaf4f0 100%)}
+.auth-container{display:grid;grid-template-columns:1fr 1fr;max-width:960px;width:100%;gap:0;border-radius:22px;overflow:hidden;box-shadow:0 8px 48px rgba(0,0,0,0.14);border:1.5px solid var(--border)}
+@media(max-width:700px){.auth-container{grid-template-columns:1fr}}
+.auth-left{background:linear-gradient(145deg,#0d1c2e 0%,#1a2f4a 100%);padding:52px 44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-left::before{content:'';position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(240,165,0,0.12) 0%,transparent 70%)}
+.auth-left::after{content:'';position:absolute;bottom:-60px;left:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(0,120,212,0.1) 0%,transparent 70%)}
+.auth-logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;position:relative;z-index:1;color:#fff}
+.auth-logo-dot{width:9px;height:9px;border-radius:50%;background:var(--gold2);box-shadow:0 0 12px rgba(240,165,0,.7)}
+.auth-logo em{color:var(--gold2);font-style:normal}
+.auth-hero{position:relative;z-index:1}
+.auth-hero-icon{font-size:54px;display:block;margin-bottom:18px;animation:float 4s ease-in-out infinite}
+.auth-hero h2{font-size:28px;font-weight:800;line-height:1.25;margin-bottom:12px;color:#fff}
+.auth-hero h2 span{color:var(--gold2)}
+.auth-hero p{color:rgba(255,255,255,.6);font-size:14px;line-height:1.7}
+.auth-features{display:flex;flex-direction:column;gap:9px;position:relative;z-index:1}
+.auth-feat{display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(255,255,255,.65)}
+.auth-feat::before{content:'✦';color:var(--gold2);font-size:9px;flex-shrink:0}
+.auth-right{background:#fff;padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
+.auth-tabs{display:flex;background:var(--bg2);border-radius:9px;padding:4px;margin-bottom:26px;border:1.5px solid var(--border)}
+.auth-tab{flex:1;padding:8px;border:none;background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s}
+.auth-tab.on{background:linear-gradient(135deg,#d4860a,#b87010);color:#fff;box-shadow:0 2px 10px rgba(212,134,10,.3)}
+.auth-title{font-size:21px;font-weight:800;margin-bottom:5px;color:var(--ink)}
+.auth-sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+.auth-err{color:var(--rose);font-size:12px;min-height:13px;margin-top:-6px;margin-bottom:8px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted2);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.btn-google{width:100%;background:var(--card2);border:1.5px solid var(--border);color:var(--text);border-radius:var(--r);padding:11px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s}
+.btn-google:hover{border-color:var(--border2);background:var(--bg3)}
+.demo-tip{text-align:center;margin-top:13px;color:var(--muted);font-size:12px}
+.demo-tip strong{color:var(--cyan);cursor:pointer;font-weight:600}
+.demo-tip strong:hover{text-decoration:underline}
+
+/* ═══ PAGE 2: PROMPT ═══ */
+.prompt-layout{display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start}
+@media(max-width:1000px){.prompt-layout{grid-template-columns:1fr}}
+.chat-wrap{display:flex;flex-direction:column;gap:14px}
+.chat-box{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r2);padding:20px;min-height:180px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
+.msg-ai{display:flex;gap:10px;align-items:flex-start;animation:slideL .3s ease}
+.ai-ico{width:32px;height:32px;border-radius:50%;background:var(--goldg);border:1.5px solid var(--goldgg);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ai-bub{background:var(--card2);border:1.5px solid var(--border);border-radius:0 12px 12px 12px;padding:11px 15px;font-size:13.5px;line-height:1.65;max-width:92%}
+.ai-bub strong{color:var(--gold2)}
+.ai-bub .hi{color:var(--cyan)}
+.msg-user{display:flex;justify-content:flex-end;animation:slideR .3s ease}
+.usr-bub{background:linear-gradient(135deg,#0078d4,#0063b1);color:#fff;border-radius:12px 0 12px 12px;padding:10px 15px;font-size:13.5px;max-width:80%}
+.typing{display:flex;gap:5px;padding:2px 0;align-items:center}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted2)}
+.typing span:nth-child(1){animation:blink .9s 0s infinite}
+.typing span:nth-child(2){animation:blink .9s .2s infinite}
+.typing span:nth-child(3){animation:blink .9s .4s infinite}
+.sugs{display:flex;flex-wrap:wrap;gap:7px}
+.sug{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.sug:hover{border-color:var(--gold2);color:var(--gold);background:var(--goldg)}
+.p-bar{display:flex;gap:10px;align-items:flex-end;background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:10px 12px;transition:border-color .2s;box-shadow:var(--sh)}
+.p-bar:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyang)}
+#pInput{flex:1;background:transparent;border:none;padding:0;font-size:14px;resize:none;min-height:22px;max-height:110px;line-height:1.5;color:var(--text);font-family:'Outfit',sans-serif}
+#pInput:focus{box-shadow:none;border:none;outline:none}
+#pInput::placeholder{color:var(--muted2)}
+.send-btn{background:linear-gradient(135deg,#d4860a,#b87010);border:none;border-radius:9px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:16px;transition:all .2s;color:#fff}
+.send-btn:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(212,134,10,.35)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.parsed-card{background:var(--card);border:1.5px solid rgba(10,124,79,.35);border-radius:var(--r2);padding:20px;margin-top:10px;animation:up .3s ease;box-shadow:var(--sh)}
+.pc-title{font-size:11px;font-weight:700;color:var(--green);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px}
+.pg6{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+@media(max-width:600px){.pg6{grid-template-columns:1fr 1fr}}
+.pf{background:var(--card2);border-radius:8px;padding:9px 12px;border:1.5px solid var(--border)}
+.pf-l{font-size:10px;color:var(--muted);margin-bottom:2px;font-weight:600}
+.pf-v{font-size:13px;font-weight:700;color:var(--ink)}
+.pc-warn{color:var(--rose);font-size:12px;margin-bottom:10px}
+.pc-acts{display:flex;gap:9px}
+.pip-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r2);padding:20px;box-shadow:var(--sh)}
+.pip-stat{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.pip-stat:last-child{border-bottom:none}
+.pip-stat-l{font-size:12px;color:var(--muted)}
+.pip-stat-v{font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--cyan)}
+.prompt-info-panel{display:flex;flex-direction:column;gap:13px;position:sticky;top:78px}
+
+/* ═══ PAGE 3: DESIGN ═══ */
+.bp-layout{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:1000px){.bp-layout{grid-template-columns:1fr}}
+.bp-floor-btns{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.bp-floor-btn{background:var(--card2);border:1.5px solid var(--border);border-radius:8px;padding:5px 13px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif}
+.bp-floor-btn.on{background:var(--cyang);border-color:rgba(0,120,212,.4);color:var(--cyan)}
+#bpCanvas{width:100%;border-radius:var(--r);border:1.5px solid var(--border);display:block;background:#fafcff}
+#threeCanvas{width:100%;border-radius:var(--r);border:1.5px solid var(--border);display:block;background:#e8f0fa}
+.view-toggle{display:flex;gap:5px;flex-wrap:wrap}
+.vtb{background:var(--card2);border:1.5px solid var(--border);border-radius:7px;padding:5px 11px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif}
+.vtb.on,.vtb:hover{background:var(--cyang);border-color:rgba(0,120,212,.3);color:var(--cyan)}
+.model-hint{font-size:11px;color:var(--muted2);margin-top:6px}
+
+/* Editable schedule/cost tables */
+.tl-table{width:100%;border-collapse:collapse}
+.tl-table th{background:var(--bg2);padding:8px 12px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;text-align:left;border-bottom:1.5px solid var(--border)}
+.tl-table td{padding:8px 12px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:top}
+.tl-table tr:last-child td{border-bottom:none}
+.tl-table tr:hover td{background:var(--card2)}
+.tl-table td input,.tl-table td textarea{background:transparent;border:none;padding:0;font-size:13px;color:var(--text);width:100%;font-family:'Outfit',sans-serif;resize:none}
+.tl-table td input:focus,.tl-table td textarea:focus{outline:none;background:var(--bg2);border-radius:4px;padding:2px 4px;box-shadow:none}
+.cost-table{width:100%;border-collapse:collapse}
+.cost-table th{background:var(--bg2);padding:9px 14px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;text-align:left;border-bottom:1.5px solid var(--border)}
+.cost-table td{padding:9px 14px;font-size:13px;border-bottom:1px solid var(--border)}
+.cost-table tr:last-child td{border-bottom:none;font-weight:700;background:var(--goldg);color:var(--gold)}
+.cost-table tr:hover td{background:var(--card2)}
+.cost-table td input{background:transparent;border:none;padding:0;font-size:13px;font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--cyan);width:100%}
+.cost-table td input:focus{outline:none;background:var(--bg2);border-radius:4px;padding:2px 5px;box-shadow:none}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:22px}
+.rc{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:16px;text-align:center;box-shadow:var(--sh)}
+.rc-v{font-size:24px;font-weight:800;color:var(--cyan);font-family:'JetBrains Mono',monospace;margin-bottom:4px}
+.rc-l{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.save-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card2);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-top:16px}
+.save-bar input{flex:1;min-width:180px;margin:0}
+
+/* ═══ PAGE 4: MATERIALS ═══ */
+.mat-grid-layout{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.mat-grid-layout{grid-template-columns:1fr}}
+.mat-filter-panel{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r2);padding:20px;position:sticky;top:78px;box-shadow:var(--sh)}
+.mat-filter-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px}
+.mat-cat-btn{width:100%;text-align:left;background:transparent;border:none;color:var(--muted);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;padding:8px 11px;border-radius:8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.mat-cat-btn:hover{background:var(--bg2);color:var(--text)}
+.mat-cat-btn.on{background:var(--goldg);color:var(--gold);border:1.5px solid var(--goldgg)}
+.climate-badge-sm{display:inline-flex;align-items:center;gap:5px;border-radius:18px;padding:4px 10px;font-size:11px;font-weight:700;border:1.5px solid}
+.cb-hot{background:var(--roseg);border-color:rgba(192,57,43,.3);color:var(--rose)}
+.cb-cold{background:var(--cyang);border-color:rgba(0,120,212,.3);color:var(--cyan)}
+.cb-humid{background:var(--greeng);border-color:rgba(10,124,79,.3);color:var(--green)}
+.cb-moderate{background:var(--amberg);border-color:rgba(180,83,9,.3);color:var(--amber)}
+.mat-section-title{font-weight:700;font-size:15px;margin-bottom:13px;display:flex;align-items:center;gap:7px;color:var(--ink)}
+.mat-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:11px;margin-bottom:26px}
+.mat-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:15px;cursor:pointer;transition:all .2s;position:relative;box-shadow:var(--sh)}
+.mat-card:hover{border-color:var(--border2);box-shadow:var(--sh2);transform:translateY(-1px)}
+.mat-card.selected{border-color:var(--gold2);background:var(--goldg)}
+.mat-card.recommended::after{content:'★ Best';position:absolute;top:10px;right:11px;background:var(--greeng);color:var(--green);font-size:10px;font-weight:700;padding:2px 7px;border-radius:7px;border:1.5px solid rgba(10,124,79,.2)}
+.mat-top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.mat-ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:var(--bg2);border:1.5px solid var(--border)}
+.mat-name{font-weight:700;font-size:13.5px;color:var(--ink)}
+.mat-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.mat-check{width:20px;height:20px;border-radius:5px;border:2px solid var(--border2);background:transparent;cursor:pointer;flex-shrink:0;margin-left:auto;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:11px}
+.mat-card.selected .mat-check{background:var(--gold2);border-color:var(--gold2);color:#fff}
+.mat-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{background:var(--bg2);border:1.5px solid var(--border);border-radius:5px;padding:2px 7px;font-size:10px;font-weight:600;color:var(--muted)}
+.tag.g{background:var(--greeng);border-color:rgba(10,124,79,.2);color:var(--green)}
+.tag.c{background:var(--cyang);border-color:rgba(0,120,212,.2);color:var(--cyan)}
+.tag.a{background:var(--goldg);border-color:var(--goldgg);color:var(--gold)}
+.mat-price-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)}
+.mat-price{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);font-weight:700}
+.mat-note{font-size:11px;color:var(--muted);margin-top:5px;font-style:italic}
+.mat-summary-card{background:var(--card);border:1.5px solid rgba(10,124,79,.3);border-radius:var(--r2);padding:18px;margin-top:22px;box-shadow:var(--sh)}
+.ms-title{font-size:11px;font-weight:700;color:var(--green);letter-spacing:.6px;text-transform:uppercase;margin-bottom:13px}
+.ms-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.ms-row:last-child{border-bottom:none;padding-top:10px;font-weight:700;color:var(--gold);font-size:14px}
+.ms-v{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--cyan)}
+.mat-calc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:16px}
+@media(max-width:700px){.mat-calc-row{grid-template-columns:1fr 1fr}}
+.mat-input-mini{background:var(--card);border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;width:100%;transition:all .2s}
+.mat-input-mini:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyang)}
+
+/* ═══ PAGE 5: MERCHANTS ═══ */
+.merch-filter{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px;align-items:center}
+.mf-chip{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:6px 16px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;box-shadow:var(--sh)}
+.mf-chip.on{background:var(--goldg);border-color:var(--goldgg);color:var(--gold)}
+.mf-chip:hover:not(.on){border-color:var(--border2);color:var(--text)}
+.mf-count{margin-left:auto;font-size:12px;color:var(--muted);background:var(--card2);border:1.5px solid var(--border);border-radius:18px;padding:4px 12px}
+.merch-selected-banner{background:linear-gradient(135deg,var(--goldg),rgba(212,134,10,0.05));border:1.5px solid var(--goldgg);border-radius:var(--r2);padding:16px 22px;margin-bottom:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.msb-title{font-weight:700;font-size:13px;color:var(--gold);min-width:180px}
+.msb-tags{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.msb-tag{background:#fff;border:1.5px solid var(--goldgg);border-radius:7px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--ink)}
+.merch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:18px}
+@media(max-width:750px){.merch-grid{grid-template-columns:1fr}}
+.merch-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r2);overflow:hidden;transition:all .2s;box-shadow:var(--sh)}
+.merch-card:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:var(--border2)}
+.merch-accent-bar{height:4px;width:100%}
+.merch-body{padding:20px}
+.merch-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px}
+.merch-icon{width:48px;height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1.5px solid var(--border)}
+.merch-info h3{font-weight:800;font-size:15px;margin-bottom:3px;color:var(--ink)}
+.merch-badge{display:inline-flex;align-items:center;gap:4px;background:var(--greeng);border:1.5px solid rgba(10,124,79,.2);border-radius:7px;padding:2px 8px;font-size:10px;font-weight:700;color:var(--green);margin-bottom:3px}
+.merch-est{font-size:11px;color:var(--muted)}
+.merch-contacts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.mc-item{background:var(--card2);border-radius:7px;padding:8px 10px;border:1px solid var(--border)}
+.mc-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px}
+.mc-val{font-size:12px;font-weight:600;color:var(--text)}
+.mc-val a{color:var(--cyan);text-decoration:none}
+.mc-val a:hover{text-decoration:underline}
+.mc-address{grid-column:span 2}
+.merch-mats-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
+.merch-mats{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.mm-row{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:6px;padding:6px 9px;border:1px solid var(--border)}
+.mm-name{font-size:12px;color:var(--text)}
+.mm-price{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--gold)}
+.mm-row.highlight{background:var(--goldg);border-color:var(--goldgg)}
+.mm-row.highlight .mm-name{color:var(--gold);font-weight:700}
+.merch-desc{font-size:12px;color:var(--muted);line-height:1.6;background:var(--card2);border-radius:8px;padding:9px 11px;margin-bottom:12px;border:1px solid var(--border)}
+.merch-footer{display:flex;align-items:center;justify-content:space-between;border-top:1.5px solid var(--border);padding-top:11px}
+.merch-stars{color:var(--amber);font-size:13px}
+.merch-rating{font-size:11px;color:var(--muted);margin-left:5px}
+.merch-call{background:var(--goldg);border:1.5px solid var(--goldgg);color:var(--gold);padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all .2s;font-family:'Outfit',sans-serif}
+.merch-call:hover{background:var(--gold2);color:#fff}
+</style>
+</head>
+<body>
+<div id="loadingOverlay" class="hidden"><div class="loader"></div><p id="loadingMsg">Loading…</p></div>
+<div id="toast" class="hidden"></div>
+
+<!-- ═══ PAGE 1: LOGIN ═══ -->
+<div id="pgLogin" class="page active">
+  <div class="auth-container">
+    <div class="auth-left">
+      <div class="auth-logo"><div class="auth-logo-dot"></div>Build<em>AI</em> Pro</div>
+      <div class="auth-hero">
+        <span class="auth-hero-icon">🏗</span>
+        <h2>Smart <span>Construction</span> Planning with AI</h2>
+        <p>Describe your project, get climate-smart materials, 2D blueprints, interactive 3D models and cost plans — instantly.</p>
+      </div>
+      <div class="auth-features">
+        <div class="auth-feat">AI-powered natural language project input</div>
+        <div class="auth-feat">Climate-adaptive material recommendations</div>
+        <div class="auth-feat">Interactive 2D blueprints &amp; 3D models with interior</div>
+        <div class="auth-feat">8+ verified material merchants</div>
+        <div class="auth-feat">Full cost &amp; workforce estimation</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-tabs">
+        <button class="auth-tab on" id="tLogin" onclick="authTab('login')">Sign In</button>
+        <button class="auth-tab" id="tReg" onclick="authTab('reg')">Register</button>
+      </div>
+      <div id="fLogin" style="display:block">
+        <div class="auth-title">Welcome back 👋</div>
+        <div class="auth-sub">Sign in to your BuildAI Pro account</div>
+        <div class="fgroup"><label class="lbl">Email</label><input type="email" id="lEmail" placeholder="you@company.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="fgroup"><label class="lbl">Password</label><input type="password" id="lPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="auth-err" id="lErr"></div>
+        <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In →</button>
+        <div class="auth-divider">or</div>
+        <button class="btn-google" onclick="doGoogle()"><svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.4 1.2 8.8 3.2l6.5-6.5C35.3 2.5 30 0 24 0 14.7 0 6.8 5.7 3 14l7.6 5.9C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.6 28.4A14.5 14.5 0 0 1 9.5 24c0-1.5.3-3 .8-4.4L2.7 13.7A24 24 0 0 0 0 24c0 3.8.9 7.4 2.7 10.6l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.1 0 11.2-2 14.9-5.4l-7.5-5.8c-2 1.4-4.6 2.2-7.4 2.2-6.3 0-11.6-4-13.5-9.6l-7.9 6.2C6.8 42.3 14.7 48 24 48z"/></svg>Continue with Google</button>
+        <div class="demo-tip">Quick demo: <strong onclick="fillDemo()">demo@buildai.com / demo123</strong></div>
+      </div>
+      <div id="fReg" style="display:none">
+        <div class="auth-title">Create account ✦</div>
+        <div class="auth-sub">Join BuildAI Pro — free forever</div>
+        <div class="fgroup"><label class="lbl">Full Name</label><input type="text" id="rName" placeholder="John Smith"></div>
+        <div class="r2">
+          <div class="fgroup"><label class="lbl">Email</label><input type="email" id="rEmail" placeholder="you@company.com"></div>
+          <div class="fgroup"><label class="lbl">Role</label><select id="rRole"><option>Contractor</option><option>Developer</option><option>Project Manager</option><option>Architect</option><option>Civil Engineer</option></select></div>
+        </div>
+        <div class="fgroup"><label class="lbl">Password</label><input type="password" id="rPass" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')doRegister()"></div>
+        <div class="auth-err" id="rErr"></div>
+        <button class="btn btn-primary btn-full" onclick="doRegister()">Create Account →</button>
+        <div class="auth-divider">or</div>
+        <button class="btn-google" onclick="doGoogle()"><svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.4 1.2 8.8 3.2l6.5-6.5C35.3 2.5 30 0 24 0 14.7 0 6.8 5.7 3 14l7.6 5.9C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.6 28.4A14.5 14.5 0 0 1 9.5 24c0-1.5.3-3 .8-4.4L2.7 13.7A24 24 0 0 0 0 24c0 3.8.9 7.4 2.7 10.6l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.1 0 11.2-2 14.9-5.4l-7.5-5.8c-2 1.4-4.6 2.2-7.4 2.2-6.3 0-11.6-4-13.5-9.6l-7.9 6.2C6.8 42.3 14.7 48 24 48z"/></svg>Continue with Google</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2: PROMPT ═══ -->
+<div id="pgPrompt" class="page">
+  <div class="page-header">
+    <div class="ph-brand"><div class="ph-brand-dot"></div>Build<em>AI</em> Pro</div>
+    <div class="ph-steps">
+      <div class="ph-step active"><span class="step-num">1</span>AI Prompt</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step" onclick="goPage('pgDesign')"><span class="step-num">2</span>2D &amp; 3D Design</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step" onclick="goPage('pgMaterials')"><span class="step-num">3</span>Materials</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step" onclick="goPage('pgMerchants')"><span class="step-num">4</span>Merchants</div>
+    </div>
+    <div class="ph-right"><span class="ph-user" id="phUser"></span><button class="ph-logout" onclick="doLogout()">Logout</button></div>
+  </div>
+  <div class="page-body">
+    <div class="page-title"><h1>Describe Your <span>Project</span></h1><p>Tell our AI about your construction project — location, size, climate, and timeline</p></div>
+    <div class="prompt-layout">
+      <div class="chat-wrap">
+        <div class="chat-box" id="chatBox">
+          <div class="msg-ai"><div class="ai-ico">🏗</div><div class="ai-bub">Welcome to <strong>BuildAI Pro</strong>! Describe your project with <span class="hi">location &amp; temperature</span> for climate-smart recommendations.<br><br>Try: <strong>"G+2 house in Chennai, 38°C, 1200 sq yards, 90 days"</strong><br>Or: <strong>"Commercial G+4 complex in Delhi, -2°C winter, 2500 sqy"</strong></div></div>
+        </div>
+        <div class="sugs" id="sugWrap">
+          <div class="sug" onclick="fillSug(this)">🏠 G+2 house, Mumbai, 35°C, 1000 sqy</div>
+          <div class="sug" onclick="fillSug(this)">🏢 G+4 office, Delhi, 42°C, 2500 sqy</div>
+          <div class="sug" onclick="fillSug(this)">🏗 3-floor, Shimla, 8°C, 1500 sqy</div>
+          <div class="sug" onclick="fillSug(this)">🏬 G+1 shop, Kolkata, humid, 800 sqy</div>
+        </div>
+        <div class="p-bar">
+          <textarea id="pInput" rows="1" placeholder="e.g. G+3 house in Hyderabad, 40°C, 1800 sq yards, 120 days…" oninput="autoR(this)" onkeydown="hKey(event)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendPrompt()">➤</button>
+        </div>
+        <div id="parsedResult"></div>
+      </div>
+      <div class="prompt-info-panel">
+        <div class="pip-card"><div class="card-hd"><em>📊</em> Parsed Details</div><div id="pipStats"><div style="text-align:center;padding:18px 0;color:var(--muted2);font-size:13px">Enter a prompt to see details</div></div></div>
+        <div class="pip-card"><div class="card-hd"><em>💡</em> Tips</div><div style="font-size:12px;color:var(--muted);line-height:1.85">• Include <strong style="color:var(--text)">sq yards</strong> for area<br>• Add <strong style="color:var(--text)">city name</strong> for location<br>• Mention <strong style="color:var(--text)">°C temperature</strong><br>• Include <strong style="color:var(--text)">floors</strong> e.g. G+2<br>• Add <strong style="color:var(--text)">timeline</strong> in days</div></div>
+        <div class="pip-card"><div class="card-hd"><em>📂</em> Recent Projects</div><div id="recentProjects" style="font-size:12px;color:var(--muted)">No saved projects yet.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <div class="page-nav-info">Step <strong>1</strong> of 4 — AI Prompt</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="doLogout()">← Logout</button>
+      <button class="btn btn-primary" id="nextToDesign" onclick="goToDesign()" disabled>Next: 2D &amp; 3D Design →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3: DESIGN ═══ -->
+<div id="pgDesign" class="page">
+  <div class="page-header">
+    <div class="ph-brand"><div class="ph-brand-dot"></div>Build<em>AI</em> Pro</div>
+    <div class="ph-steps">
+      <div class="ph-step done" onclick="goPage('pgPrompt')"><span class="step-num">✓</span>AI Prompt</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step active"><span class="step-num">2</span>2D &amp; 3D Design</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step" onclick="goPage('pgMaterials')"><span class="step-num">3</span>Materials</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step" onclick="goPage('pgMerchants')"><span class="step-num">4</span>Merchants</div>
+    </div>
+    <div class="ph-right"><span class="ph-user" id="phUser2"></span><button class="ph-logout" onclick="doLogout()">Logout</button></div>
+  </div>
+  <div class="page-body-wide">
+    <div class="page-title"><h1>2D Blueprint &amp; <span>3D Model</span></h1><p id="designSubtitle">Interactive floor plans and 3D building visualization</p></div>
+    <div class="result-grid" id="resultSummary"></div>
+    <div class="bp-layout">
+      <!-- 2D -->
+      <div class="card" style="padding:20px">
+        <div class="card-hd"><em>📐</em> 2D Floor Blueprint</div>
+        <div class="bp-floor-btns" id="floorBtns"></div>
+        <canvas id="bpCanvas" width="600" height="390"></canvas>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;flex-wrap:wrap;gap:7px">
+          <div style="font-size:11px;color:var(--muted2)">🔵 Rooms &nbsp;🟡 Windows &nbsp;🟢 Doors</div>
+          <button class="btn btn-ghost btn-sm" onclick="exportBP()">⬇ Export PNG</button>
+        </div>
+      </div>
+      <!-- 3D -->
+      <div class="card" style="padding:20px">
+        <div class="card-hd"><em>🧊</em> Interactive 3D Model <span style="font-size:10px;color:var(--muted);text-transform:none;font-weight:500;letter-spacing:0">&nbsp;— with interior view</span></div>
+        <div id="threeWrap" style="position:relative;width:100%;min-height:390px;background:#e8f0fa;border-radius:var(--r);border:1.5px solid var(--border);overflow:hidden">
+          <canvas id="threeCanvas" style="display:block;width:100%;height:390px"></canvas>
+          <div id="threeLoading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#e8f0fa;border-radius:var(--r);font-size:14px;color:var(--muted)">Generate a plan to see the 3D model</div>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;align-items:center">
+          <div class="view-toggle">
+            <button class="vtb on" id="v3d-solid" onclick="set3DView('solid')">Solid</button>
+            <button class="vtb" id="v3d-wire" onclick="set3DView('wire')">Wireframe</button>
+            <button class="vtb" id="v3d-xray" onclick="set3DView('xray')">X-Ray / Interior</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="toggle3DAnim()" id="rotateBtn">▶ Auto Rotate</button>
+          <button class="btn btn-ghost btn-sm" onclick="reset3DCam()">↺ Reset</button>
+        </div>
+        <div class="model-hint">Drag to rotate · Scroll to zoom · Right-drag to pan</div>
+      </div>
+    </div>
+
+    <!-- Schedule — editable table -->
+    <div class="card" style="margin-top:22px;padding:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <div class="card-hd" style="margin-bottom:0"><em>📅</em> Construction Schedule</div>
+        <button class="btn btn-ghost btn-sm" onclick="addScheduleRow()">+ Add Row</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tl-table" id="scheduleTable">
+          <thead><tr><th>Week</th><th>Phase</th><th>Activities</th><th>Duration</th><th></th></tr></thead>
+          <tbody id="scheduleTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Cost breakdown — editable, no raw materials -->
+    <div class="card" style="margin-top:22px;padding:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <div class="card-hd" style="margin-bottom:0"><em>💰</em> Cost Breakdown</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="addCostRow()">+ Add Item</button>
+          <button class="btn btn-primary btn-sm" onclick="recalcTotal()">↻ Recalculate Total</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="cost-table" id="costTable">
+          <thead><tr><th>Item</th><th>Description</th><th>Amount (₹)</th><th></th></tr></thead>
+          <tbody id="costTbody"></tbody>
+        </table>
+      </div>
+      <div class="save-bar">
+        <input type="text" id="iPName" placeholder="Project name…" style="margin:0">
+        <button class="btn btn-primary btn-sm" onclick="saveProj()">💾 Save Project</button>
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <div class="page-nav-info">Step <strong>2</strong> of 4 — 2D &amp; 3D Design</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="goPage('pgPrompt')">← Back: Prompt</button>
+      <button class="btn btn-primary" onclick="goPage('pgMaterials')">Next: Materials →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 4: MATERIALS ═══ -->
+<div id="pgMaterials" class="page">
+  <div class="page-header">
+    <div class="ph-brand"><div class="ph-brand-dot"></div>Build<em>AI</em> Pro</div>
+    <div class="ph-steps">
+      <div class="ph-step done" onclick="goPage('pgPrompt')"><span class="step-num">✓</span>AI Prompt</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step done" onclick="goPage('pgDesign')"><span class="step-num">✓</span>Design</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step active"><span class="step-num">3</span>Materials</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step" onclick="goPage('pgMerchants')"><span class="step-num">4</span>Merchants</div>
+    </div>
+    <div class="ph-right"><span class="ph-user" id="phUser3"></span><button class="ph-logout" onclick="doLogout()">Logout</button></div>
+  </div>
+  <div class="page-body-wide">
+    <div class="page-title"><h1>Climate-Smart <span>Materials</span></h1><p>Select the best materials for your climate — ranked by suitability &amp; cost efficiency</p></div>
+    <div class="card" style="margin-bottom:22px;padding:18px">
+      <div class="card-hd"><em>⚙️</em> Project Parameters</div>
+      <div class="mat-calc-row">
+        <div><label class="lbl">City / Location</label><input class="mat-input-mini" id="iCity" placeholder="e.g. Mumbai" oninput="climateCheck()"></div>
+        <div><label class="lbl">Temperature (°C)</label><input class="mat-input-mini" type="number" id="iTemp" placeholder="e.g. 35" oninput="climateCheck()"></div>
+        <div><label class="lbl">Area (Sq. Yards)</label><input class="mat-input-mini" type="number" id="iArea" placeholder="e.g. 1000"></div>
+        <div><label class="lbl">Floors</label><input class="mat-input-mini" id="iFloors" placeholder="G+2" value="G+2"></div>
+        <div><label class="lbl">Humidity</label><select class="mat-input-mini" id="iHumid" onchange="climateCheck()"><option value="">Select…</option><option value="dry">Dry</option><option value="moderate">Moderate</option><option value="humid">Humid</option><option value="very-humid">Very Humid</option></select></div>
+        <div><label class="lbl">Season</label><select class="mat-input-mini" id="iSeason" onchange="climateCheck()"><option value="">Select…</option><option value="summer">Summer</option><option value="winter">Winter</option><option value="monsoon">Monsoon</option><option value="spring">Spring/Autumn</option></select></div>
+      </div>
+      <div id="climateResult" style="display:none;margin-top:4px"><div id="climateBadge"></div><div id="climateMsg" style="font-size:12px;color:var(--muted);margin-top:5px"></div></div>
+    </div>
+    <div class="mat-grid-layout">
+      <div>
+        <div class="mat-filter-panel">
+          <div class="mat-filter-title">Category</div>
+          <button class="mat-cat-btn on" id="mcat-all" onclick="setMatCat('all',this)">🏠 All Materials</button>
+          <button class="mat-cat-btn" id="mcat-foundation" onclick="setMatCat('foundation',this)">🪨 Foundation</button>
+          <button class="mat-cat-btn" id="mcat-walls" onclick="setMatCat('walls',this)">🧱 Walls</button>
+          <button class="mat-cat-btn" id="mcat-roofing" onclick="setMatCat('roofing',this)">🏠 Roofing</button>
+          <button class="mat-cat-btn" id="mcat-insulation" onclick="setMatCat('insulation',this)">🧊 Insulation</button>
+          <button class="mat-cat-btn" id="mcat-flooring" onclick="setMatCat('flooring',this)">⬜ Flooring</button>
+          <hr style="border-color:var(--border);margin:14px 0">
+          <div class="mat-filter-title">Sort By</div>
+          <select class="mat-input-mini" id="matSort" onchange="renderMaterialsSection(currentClimate)" style="width:100%;margin-bottom:0">
+            <option value="climate">Climate Match</option>
+            <option value="price_low">Price: Low → High</option>
+            <option value="price_high">Price: High → Low</option>
+            <option value="quality">Quality Rating</option>
+          </select>
+        </div>
+        <div class="mat-summary-card">
+          <div class="ms-title">📋 Selected Materials Cost</div>
+          <div id="matSummaryRows"><div style="color:var(--muted2);font-size:12px">No materials selected yet</div></div>
+        </div>
+      </div>
+      <div id="matContent"></div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <div class="page-nav-info">Step <strong>3</strong> of 4 — Materials &nbsp;|&nbsp; <span id="matSelCount" style="color:var(--gold)">0 selected</span></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="goPage('pgDesign')">← Back: Design</button>
+      <button class="btn btn-primary" onclick="goPage('pgMerchants')">Next: Merchants →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 5: MERCHANTS ═══ -->
+<div id="pgMerchants" class="page">
+  <div class="page-header">
+    <div class="ph-brand"><div class="ph-brand-dot"></div>Build<em>AI</em> Pro</div>
+    <div class="ph-steps">
+      <div class="ph-step done" onclick="goPage('pgPrompt')"><span class="step-num">✓</span>AI Prompt</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step done" onclick="goPage('pgDesign')"><span class="step-num">✓</span>Design</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step done" onclick="goPage('pgMaterials')"><span class="step-num">✓</span>Materials</div>
+      <div class="ph-sep"></div>
+      <div class="ph-step active"><span class="step-num">4</span>Merchants</div>
+    </div>
+    <div class="ph-right"><span class="ph-user" id="phUser4"></span><button class="ph-logout" onclick="doLogout()">Logout</button></div>
+  </div>
+  <div class="page-body-wide">
+    <div class="page-title"><h1>Verified <span>Merchants</span></h1><p>Trusted suppliers with live pricing — find the best deals for your selected materials</p></div>
+    <div id="selectedMaterialsBanner"></div>
+    <div class="merch-filter">
+      <button class="mf-chip on" onclick="filterMerch('all',this)">All Merchants</button>
+      <button class="mf-chip" onclick="filterMerch('cement',this)">Cement &amp; Concrete</button>
+      <button class="mf-chip" onclick="filterMerch('steel',this)">Steel &amp; Metal</button>
+      <button class="mf-chip" onclick="filterMerch('bricks',this)">Bricks &amp; Blocks</button>
+      <button class="mf-chip" onclick="filterMerch('tiles',this)">Tiles &amp; Flooring</button>
+      <button class="mf-chip" onclick="filterMerch('full',this)">Full Service</button>
+      <span class="mf-count" id="mfCount">8 merchants</span>
+    </div>
+    <div class="merch-grid" id="merchGrid"></div>
+  </div>
+  <div class="page-nav">
+    <div class="page-nav-info">Step <strong>4</strong> of 4 — Merchants &amp; Suppliers</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="goPage('pgMaterials')">← Back: Materials</button>
+      <button class="btn btn-primary" onclick="startNewProject()">🔄 New Project</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══ SAFE STORAGE ═══ */
+const _mem={};
+const SS={
+  get(k,d){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d}catch{return k in _mem?_mem[k]:d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}_mem[k]=v},
+  del(k){try{localStorage.removeItem(k)}catch{}delete _mem[k]}
+};
+const LocalDB={
+  users(){return SS.get('bai_users',[])},saveUsers(u){SS.set('bai_users',u)},
+  session(){return SS.get('bai_session',null)},setSession(s){SS.set('bai_session',s)},clearSession(){SS.del('bai_session')},
+  projects(){return SS.get('bai_projects',[])},saveProjects(p){SS.set('bai_projects',p)}
+};
+(function(){const u=LocalDB.users();if(!u.find(x=>x.email==='demo@buildai.com')){u.push({id:'demo1',name:'Demo User',email:'demo@buildai.com',password:'demo123',role:'Contractor'});LocalDB.saveUsers(u);}})();
+
+let CU=null;
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const s=LocalDB.session();
+  if(s){CU=s;enterApp();}else showPage('pgLogin');
+});
+
+/* ═══ AUTH ═══ */
+function authTab(t){
+  g('tLogin').classList.toggle('on',t==='login');
+  g('tReg').classList.toggle('on',t==='reg');
+  g('fLogin').style.display=t==='login'?'block':'none';
+  g('fReg').style.display=t==='reg'?'block':'none';
+  g('lErr').textContent='';g('rErr').textContent='';
+}
+function fillDemo(){g('lEmail').value='demo@buildai.com';g('lPass').value='demo123';if(g('fLogin').style.display==='none')authTab('login');}
+function doLogin(){
+  const email=(g('lEmail').value||'').trim(),pass=g('lPass').value||'';
+  g('lErr').textContent='';
+  if(!email||!pass){g('lErr').textContent='Please fill in all fields.';return}
+  const user=LocalDB.users().find(u=>u.email===email&&u.password===pass);
+  if(!user){g('lErr').textContent='Invalid email or password.';return}
+  CU={id:user.id,name:user.name,email:user.email};LocalDB.setSession(CU);enterApp();
+}
+function doRegister(){
+  const name=(g('rName').value||'').trim(),email=(g('rEmail').value||'').trim(),pass=g('rPass').value||'',role=g('rRole').value;
+  g('rErr').textContent='';
+  if(!name||!email||!pass){g('rErr').textContent='Please fill in all fields.';return}
+  if(pass.length<6){g('rErr').textContent='Password must be at least 6 characters.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){g('rErr').textContent='Please enter a valid email.';return}
+  const users=LocalDB.users();
+  if(users.find(u=>u.email===email)){g('rErr').textContent='Email already registered.';return}
+  const user={id:'u'+Date.now(),name,email,password:pass,role};
+  users.push(user);LocalDB.saveUsers(users);
+  CU={id:user.id,name:user.name,email:user.email};LocalDB.setSession(CU);
+  toast('Account created! Welcome, '+name+' 🎉','ok');enterApp();
+}
+function doGoogle(){toast('Google auth requires Firebase config. Use demo or register.','info');}
+function doLogout(){LocalDB.clearSession();CU=null;resetAll();showPage('pgLogin');toast('Signed out.','info');}
+
+/* ═══ PAGE NAV ═══ */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none';});
+  const p=g(id);if(!p)return;
+  p.style.display=id==='pgLogin'?'flex':'block';
+  setTimeout(()=>p.classList.add('active'),10);
+  window.scrollTo(0,0);
+}
+function goPage(id){
+  if((id==='pgDesign'||id==='pgMaterials'||id==='pgMerchants')&&!lastResult){
+    toast('Please generate a plan first!','bad');showPage('pgPrompt');return;
+  }
+  showPage(id);
+  if(id==='pgDesign'){
+    // Re-init 3D on page show (canvas may have been resized)
+    setTimeout(()=>{
+      if(lastResult) init3D(lastResult.area,lastResult.nf,Math.sqrt(lastResult.area*9),Math.sqrt(lastResult.area*9)*1.3);
+    },120);
+  }
+  if(id==='pgMaterials') renderMaterialsSection(currentClimate);
+  if(id==='pgMerchants'){renderSelectedMaterialsBanner();renderMerchants('all');document.querySelectorAll('.mf-chip').forEach((b,i)=>{b.classList.toggle('on',i===0);});}
+}
+function enterApp(){
+  ['phUser','phUser2','phUser3','phUser4'].forEach(id=>{const el=g(id);if(el)el.textContent=CU?.name||'';});
+  showPage('pgPrompt');loadRecentProjects();
+}
+function startNewProject(){
+  resetAll();showPage('pgPrompt');toast('Start a new project!','info');
+}
+
+/* ═══ PROMPT ═══ */
+let parsedP=null,lastPromptId=null,lastResult=null,lastInput=null;
+function autoR(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px'}
+function hKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendPrompt();}}
+function fillSug(el){g('pInput').value=el.textContent.replace(/^[🏠🏢🏗🏬]\s*/,'');autoR(g('pInput'));g('pInput').focus();}
+function parseNL(txt){
+  const t=txt.toLowerCase();const p={raw:txt};
+  const am=t.match(/(\d[\d,]*)\s*(?:sq\.?\s*yard|sqy|sq\.?\s*yd|square\s*yard)/i)||t.match(/(\d{3,6})\s*sq/i);
+  p.area=am?parseInt(am[1].replace(/,/g,'')):null;
+  const fm=t.match(/g\s*\+\s*(\d)/i)||t.match(/(\d)\s*(?:floor|storey)/i);
+  if(fm){const n=parseInt(fm[1]);p.floors=t.match(/g\s*\+/i)?`G+${n}`:`G+${n-1}`;p.nf=n+1;}else{p.floors='G+2';p.nf=3;}
+  const tmp=t.match(/(-?\d+)\s*°?c/i)||t.match(/(\d+)\s*degree/i);
+  p.temp=tmp?parseFloat(tmp[1]):null;
+  const city=txt.match(/\bin\s+([A-Z][a-zA-Z\s]{2,20}?)(?:,|\s+\d|\s+[a-z])/)||txt.match(/\bin\s+([A-Z][a-zA-Z\s]{2,15})/i);
+  p.city=city?city[1].trim():null;
+  const dm=t.match(/(\d+)\s*days?/i);p.days=dm?parseInt(dm[1]):null;
+  const wm=t.match(/(\d+)\s*(?:worker|labor|labour)/i);p.workers=wm?parseInt(wm[1]):null;
+  p.wage=500;p.cost=1500;
+  if(t.includes('humid')||t.includes('monsoon'))p.humidity='humid';
+  else if(t.includes('dry'))p.humidity='dry';
+  else p.humidity='moderate';
+  p.ok=!!(p.area&&p.area>=100);
+  return p;
+}
+async function sendPrompt(){
+  const txt=g('pInput').value.trim();if(!txt)return;
+  const sb=g('sendBtn');sb.disabled=true;
+  g('pInput').value='';autoR(g('pInput'));
+  addBubble('user',txt);
+  const tid='t'+Date.now();addTyping(tid);
+  await wait(750);
+  parsedP=parseNL(txt);
+  document.getElementById(tid)?.remove();
+  addBubble('ai',parsedP.ok?
+    `I've parsed your project! ${parsedP.city?`📍 <strong>${parsedP.city}</strong> `:''}${parsedP.temp!==null?`🌡 <strong>${parsedP.temp}°C</strong> `:''}${parsedP.area?`📐 <strong>${parsedP.area} sqy</strong>`:''}.<br>Review below and confirm to generate your full plan.`
+    :`I need the <strong>area in square yards</strong> to proceed. Try: <em>"1200 sq yards"</em>`
+  );
+  if(parsedP.ok){
+    g('parsedResult').innerHTML=buildParsedCard(parsedP);
+    updatePipStats(parsedP);
+    g('nextToDesign').disabled=false;
+    if(parsedP.city)g('iCity').value=parsedP.city;
+    if(parsedP.temp!==null)g('iTemp').value=parsedP.temp;
+    if(parsedP.area)g('iArea').value=parsedP.area;
+    if(parsedP.floors)g('iFloors').value=parsedP.floors;
+    if(parsedP.humidity)g('iHumid').value=parsedP.humidity;
+  }
+  g('chatBox').scrollTop=9999;sb.disabled=false;
+}
+function buildParsedCard(p){
+  return`<div class="parsed-card"><div class="pc-title">✔ Project Parsed Successfully</div><div class="pg6">
+    <div class="pf"><div class="pf-l">📐 Area</div><div class="pf-v">${p.area?p.area+' sqy':'Not found'}</div></div>
+    <div class="pf"><div class="pf-l">🏢 Floors</div><div class="pf-v">${p.floors}</div></div>
+    <div class="pf"><div class="pf-l">📍 City</div><div class="pf-v">${p.city||'—'}</div></div>
+    <div class="pf"><div class="pf-l">🌡 Temp</div><div class="pf-v">${p.temp!==null?p.temp+'°C':'—'}</div></div>
+    <div class="pf"><div class="pf-l">⏱ Days</div><div class="pf-v">${p.days||'Auto'}</div></div>
+    <div class="pf"><div class="pf-l">👷 Workers</div><div class="pf-v">${p.workers||'Auto'}</div></div>
+  </div>${!p.ok?'<div class="pc-warn">⚠ Area not detected.</div>':''}
+  <div class="pc-acts">
+    <button class="btn btn-primary" ${!p.ok?'disabled':''} onclick="confirmAndGenerate()">✦ Generate Full Plan →</button>
+    <button class="btn btn-ghost" onclick="g('parsedResult').innerHTML=''">Clear</button>
+  </div></div>`;
+}
+function updatePipStats(p){
+  if(!p)return;
+  const climate=p.temp!=null?(p.temp>=35?'🔥 Hot':p.temp>=25?'☀️ Warm':p.temp>=15?'🌤 Moderate':'❄️ Cold'):'—';
+  g('pipStats').innerHTML=[['Area',p.area?p.area+' sqy':'—'],['Floors',p.floors||'—'],['Location',p.city||'—'],['Temp',p.temp!==null?p.temp+'°C':'—'],['Timeline',p.days?p.days+' days':'Auto'],['Climate',climate]].map(([l,v])=>`<div class="pip-stat"><span class="pip-stat-l">${l}</span><span class="pip-stat-v">${v}</span></div>`).join('');
+}
+function addBubble(type,html){const cb=g('chatBox');cb.insertAdjacentHTML('beforeend',type==='ai'?`<div class="msg-ai"><div class="ai-ico">🏗</div><div class="ai-bub">${html}</div></div>`:`<div class="msg-user"><div class="usr-bub">${esc(html)}</div></div>`);cb.scrollTop=9999;}
+function addTyping(id){g('chatBox').insertAdjacentHTML('beforeend',`<div class="msg-ai" id="${id}"><div class="ai-ico">🏗</div><div class="ai-bub"><div class="typing"><span></span><span></span><span></span></div></div></div>`);g('chatBox').scrollTop=9999;}
+function confirmAndGenerate(){if(!parsedP||!parsedP.ok)return;generatePlan(parsedP);goToDesign();}
+function goToDesign(){if(!parsedP||!parsedP.ok){toast('Enter a project prompt first!','bad');return;}if(!lastResult)generatePlan(parsedP);showPage('pgDesign');setTimeout(()=>{if(lastResult)init3D(lastResult.area,lastResult.nf,Math.sqrt(lastResult.area*9),Math.sqrt(lastResult.area*9)*1.3);},150);}
+
+/* ═══ CALCULATION ═══ */
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function parseFloors(s){if(typeof s==='number')return s;s=(s||'').toString().toUpperCase().replace(/\s/g,'');return s.includes('+')?parseInt(s.split('+')[1])+1:parseInt(s)||3;}
+function buildCalc(area,floorsStr,days,workers,wage,costSqy){
+  const nf=parseFloors(floorsStr),W=wage||500,C=costSqy||1500;
+  let base=Math.max(1,Math.ceil(area/100));
+  if(days)base=Math.max(base,Math.ceil(area*nf*1.5/days));
+  let tot=Math.ceil(base*(1+(nf-1)*0.3));
+  const ma=Math.max(1,Math.ceil(tot*.25)),he=Math.max(1,Math.ceil(tot*.40)),st=Math.max(1,Math.ceil(tot*.15)),ca=Math.max(1,Math.ceil(tot*.10)),su=Math.max(1,Math.ceil(tot*.10));
+  tot=ma+he+st+ca+su;
+  const ld=Math.ceil(area*nf*1.5),cd=days||Math.ceil(ld/tot*1.2),wks=Math.ceil(cd/7),mo=Math.round(cd/30*10)/10;
+  const lc=tot*cd*W,mc=area*nf*C,oh=Math.ceil((lc+mc)*.10),selCost=Object.values(selectedMaterials).reduce((s,m)=>s+Math.ceil(m.qty_per_sqyd*area*nf)*m.price,0);
+  const tc=lc+mc+oh+selCost;
+  const bp=buildBlueprint(area,nf,Math.sqrt(area*9),Math.sqrt(area*9)*1.3);
+  const sch=buildSchedule(nf);
+  return{workers:{total:tot,masons:ma,helpers:he,steel:st,carpenters:ca,supervisors:su},timeline:{days:cd,weeks:wks,months:mo,labourDays:ld},costs:{labour:lc,materials:mc,overhead:oh,selected_materials:selCost,total:tc,perSqy:Math.ceil(tc/area)},blueprint:bp,schedule:sch,nf,area,costBreakdown:[{item:'Labour Cost',desc:`${tot} workers × ${cd} days × ₹${W}`,amt:lc},{item:'Materials Cost',desc:`${area}sqy × ${nf} floors × ₹${C}/sqy`,amt:mc},{item:'Selected Materials',desc:'From materials selection page',amt:selCost},{item:'Overhead (10%)',desc:'Project management, misc.',amt:oh}]};
+}
+function buildBlueprint(area,nf,plotW,plotD){
+  const floors=[];const roomDefs=[{name:'MASTER BED',code:'MB',pct:.22},{name:'BEDROOM 2',code:'B2',pct:.16},{name:'BEDROOM 3',code:'B3',pct:.14},{name:'LIVING ROOM',code:'LR',pct:.20},{name:'KITCHEN',code:'KT',pct:.11},{name:'BATH 1',code:'W1',pct:.07},{name:'BATH 2',code:'W2',pct:.05},{name:'BALCONY',code:'BAL',pct:.05}];
+  for(let i=0;i<nf;i++) floors.push({index:i,name:i===0?'Ground Floor':`Floor ${i+1}`,plotW,plotD,area,rooms:roomDefs.map(r=>({...r,areaM2:Math.round(area*9*r.pct*10)/10}))});
+  return floors;
+}
+function buildSchedule(nf){
+  const s=[{week:'1',phase:'Site Preparation',acts:'Clearing, leveling, surveying, temp facilities',dur:'7 days'},{week:'2',phase:'Foundation Work',acts:'Excavation, foundation laying, rebar, concrete pour',dur:'14 days'},{week:'3',phase:'Ground Slab',acts:'Formwork, reinforcement, concrete, curing',dur:'7 days'}];
+  let w=4;
+  for(let i=1;i<nf;i++,w+=2)s.push({week:String(w),phase:`Floor ${i+1} Slab`,acts:'Formwork, rebar, concrete, curing',dur:'14 days'});
+  s.push({week:String(w),phase:'Brickwork',acts:'Brick laying, lintel beams, plaster prep',dur:'14 days'},{week:String(w+2),phase:'Plastering',acts:'Internal plaster, external plaster, curing',dur:'14 days'},{week:String(w+4),phase:'Electrical',acts:'Conduit, wiring, DB boards, testing',dur:'7 days'},{week:String(w+6),phase:'Plumbing',acts:'Pipe laying, fixtures, testing',dur:'7 days'},{week:String(w+8),phase:'Tiling & Flooring',acts:'Floor tiles, wall tiles, marble/granite',dur:'10 days'},{week:String(w+10),phase:'Painting',acts:'Primer, base coat, final coat, weather coat',dur:'7 days'},{week:String(w+12),phase:'Finishing',acts:'Doors, windows, fixtures, cleanup, handover',dur:'7 days'});
+  return s;
+}
+
+function generatePlan(p){
+  const area=p.area||1000,floors=p.floors||'G+2',nf=p.nf||3;
+  lastInput={area,floors,days:p.days,workers:p.workers,wage:p.wage||500,cost:p.cost||1500,city:p.city,temp:p.temp,prompt:p.raw};
+  lastResult=buildCalc(area,floors,p.days,p.workers,500,1500);
+  const{timeline:t,workers:w,costs:c}=lastResult;
+  g('designSubtitle').textContent=`${p.floors||'G+2'} | ${area} sq yards${p.city?' | '+p.city:''}${p.temp!==null?' | '+p.temp+'°C':''}`;
+  g('resultSummary').innerHTML=[t.days+' Days','Timeline',t.weeks+' Weeks','Duration',w.total+' Workers','Team Size',fmt(c.total),'Total Cost',fmt(c.perSqy)+'/sqy','Cost Rate'].reduce((acc,v,i)=>i%2===0?acc+`<div class="rc"><div class="rc-v">${v}</div>`:acc+`<div class="rc-l">${v}</div></div>`,'');
+  setTimeout(()=>{
+    renderBP(lastResult.blueprint,0);
+    renderScheduleTable(lastResult.schedule);
+    renderCostTable(lastResult);
+  },100);
+}
+
+/* ═══ 2D BLUEPRINT ═══ */
+let blueprintData=null,currentFloor=0;
+function renderBP(floors,idx){
+  blueprintData=floors;currentFloor=idx;
+  g('floorBtns').innerHTML=floors.map((f,i)=>`<button class="bp-floor-btn ${i===idx?'on':''}" onclick="renderBP(blueprintData,${i})">${f.name}</button>`).join('');
+  const canvas=g('bpCanvas'),ctx=canvas.getContext('2d');
+  const W=Math.max(canvas.offsetWidth,400);canvas.width=W;canvas.height=390;
+  const H=390,fl=floors[idx];
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fafcff';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,120,212,0.07)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle='#0063b1';ctx.font='bold 12px monospace';ctx.fillText(`${fl.name.toUpperCase()} — ${fl.area} SQ.YARDS`,14,22);
+  ctx.fillStyle='rgba(0,120,212,0.55)';ctx.font='10px monospace';ctx.fillText(`PLOT: ${Math.round(fl.plotW)}ft × ${Math.round(fl.plotD)}ft  |  SCALE 1:100`,14,38);
+  const margin=48,pw=W-margin*2,ph=H-margin-62;
+  ctx.strokeStyle='#0078d4';ctx.lineWidth=2.5;ctx.strokeRect(margin,52,pw,ph);
+  ctx.fillStyle='rgba(0,120,212,0.03)';ctx.fillRect(margin,52,pw,ph);
+  const rooms=fl.rooms,cols=3,rows_n=Math.ceil(rooms.length/cols);
+  const rw=Math.floor(pw/cols),rh=Math.floor(ph/rows_n);
+  const rColors=['#dbeafe','#e0f2fe','#dcfce7','#fef9c3','#fce7f3','#ede9fe','#fee2e2','#f0fdf4'];
+  const rBorders=['#93c5fd','#7dd3fc','#86efac','#fde047','#f9a8d4','#c4b5fd','#fca5a5','#6ee7b7'];
+  const rTexts=['#1d4ed8','#0369a1','#166534','#854d0e','#9d174d','#6d28d9','#991b1b','#065f46'];
+  rooms.forEach((room,i)=>{
+    const col=i%cols,row=Math.floor(i/cols);
+    const rx=margin+col*rw,ry=52+row*rh;
+    ctx.fillStyle=rColors[i%rColors.length];ctx.fillRect(rx+2,ry+2,rw-4,rh-4);
+    ctx.strokeStyle=rBorders[i%rBorders.length];ctx.lineWidth=1.5;ctx.strokeRect(rx+2,ry+2,rw-4,rh-4);
+    ctx.fillStyle=rTexts[i%rTexts.length];ctx.font='bold 12px monospace';ctx.textAlign='center';
+    ctx.fillText(room.code,rx+rw/2,ry+rh/2-8);
+    ctx.fillStyle='rgba(0,0,0,0.6)';ctx.font='10px sans-serif';ctx.fillText(room.name,rx+rw/2,ry+rh/2+8);
+    ctx.fillStyle='rgba(0,0,0,0.4)';ctx.font='9px monospace';ctx.fillText(room.areaM2+'m²',rx+rw/2,ry+rh/2+22);
+    ctx.textAlign='left';
+    // door
+    if(i<rooms.length-2){ctx.fillStyle='#22c55e';ctx.fillRect(rx+rw-5,ry+rh*.35,4,rh*.25);}
+    // window
+    ctx.fillStyle='rgba(251,191,36,0.8)';
+    if(col===0){ctx.fillRect(rx+1,ry+10,4,16);ctx.fillRect(rx+1,ry+rh-28,4,16);}
+    if(col===cols-1){ctx.fillRect(rx+rw-5,ry+10,4,16);ctx.fillRect(rx+rw-5,ry+rh-28,4,16);}
+  });
+  // compass
+  const cx=W-36,cy=H-36;
+  ctx.fillStyle='rgba(0,120,212,0.8)';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ['N','S'].forEach((l,i)=>ctx.fillText(l,cx,i===0?cy-14:cy+20));
+  ['W','E'].forEach((l,i)=>ctx.fillText(l,i===0?cx-16:cx+16,cy+4));
+  ctx.strokeStyle='rgba(0,120,212,0.4)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx,cy-12);ctx.lineTo(cx,cy+12);ctx.moveTo(cx-12,cy);ctx.lineTo(cx+12,cy);ctx.stroke();
+  ctx.textAlign='left';
+}
+function exportBP(){const canvas=g('bpCanvas'),link=document.createElement('a');link.download=`blueprint_floor${currentFloor}.png`;link.href=canvas.toDataURL();link.click();toast('Blueprint exported!','ok');}
+
+/* ═══ 3D MODEL — FIXED WITH INTERIOR ═══ */
+let threeScene,threeCamera,threeRenderer,threeAnimId,is3DAnim=false;
+let mouse3D={isDown:false,isRight:false,lastX:0,lastY:0};
+let camAngle={theta:0.6,phi:0.35,radius:55};
+
+function init3D(area,nf,plotW,plotD){
+  // hide placeholder
+  const loading=g('threeLoading');if(loading)loading.style.display='none';
+  const canvas=g('threeCanvas');
+  if(!canvas){return;}
+  const wrap=g('threeWrap');
+  const W=wrap?wrap.offsetWidth:600;
+  const H=390;
+  canvas.width=W;canvas.height=H;
+  canvas.style.width='100%';canvas.style.height=H+'px';
+
+  // Cleanup old
+  if(threeRenderer){
+    try{threeRenderer.dispose();}catch(e){}
+    if(threeAnimId)cancelAnimationFrame(threeAnimId);
+    threeRenderer=null;
+  }
+
+  // Scene
+  threeScene=new THREE.Scene();
+  threeScene.background=new THREE.Color(0xdce8f5);
+  threeScene.fog=new THREE.FogExp2(0xdce8f5,0.008);
+
+  // Camera
+  threeCamera=new THREE.PerspectiveCamera(50,W/H,0.1,500);
+  updCam();
+
+  // Renderer
+  try{
+    threeRenderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
+  }catch(e){
+    console.error('WebGL error:',e);
+    if(loading){loading.style.display='flex';loading.textContent='WebGL not supported in this browser.';}
+    return;
+  }
+  threeRenderer.setSize(W,H);
+  threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  threeRenderer.shadowMap.enabled=true;
+  threeRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+  // Lights
+  const ambient=new THREE.AmbientLight(0xffffff,0.7);threeScene.add(ambient);
+  const sun=new THREE.DirectionalLight(0xfff5e0,1.4);
+  sun.position.set(40,70,30);sun.castShadow=true;
+  sun.shadow.mapSize.width=2048;sun.shadow.mapSize.height=2048;
+  sun.shadow.camera.near=0.5;sun.shadow.camera.far=200;
+  sun.shadow.camera.left=-60;sun.shadow.camera.right=60;
+  sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;
+  threeScene.add(sun);
+  const fill=new THREE.DirectionalLight(0xc8d8ff,0.5);fill.position.set(-30,20,-20);threeScene.add(fill);
+  const pointLight=new THREE.PointLight(0xffe8c0,0.4,100);pointLight.position.set(0,20,0);threeScene.add(pointLight);
+
+  // Ground
+  const groundGeo=new THREE.PlaneGeometry(200,200);
+  const groundMat=new THREE.MeshLambertMaterial({color:0xc8d8b0});
+  const ground=new THREE.Mesh(groundGeo,groundMat);
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.position.y=-0.02;threeScene.add(ground);
+
+  // Grid
+  const grid=new THREE.GridHelper(160,32,0xaabbcc,0xd0dce8);grid.position.y=0.01;threeScene.add(grid);
+
+  // Driveway
+  const driveMat=new THREE.MeshLambertMaterial({color:0xb0b8c4});
+  const drive=new THREE.Mesh(new THREE.PlaneGeometry(5,14),driveMat);
+  drive.rotation.x=-Math.PI/2;drive.position.set(0,-0.01,plotW*0.28/2+7);threeScene.add(drive);
+
+  // Trees
+  for(const [tx,tz] of [[-plotW*0.28/2-3,-plotD*0.28/2-2],[plotW*0.28/2+3,-plotD*0.28/2-2],[-plotW*0.28/2-3,plotD*0.28/2+2]]){
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,2,6),new THREE.MeshLambertMaterial({color:0x8b6030}));
+    trunk.position.set(tx,1,tz);threeScene.add(trunk);
+    const foliage=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,6),new THREE.MeshLambertMaterial({color:0x2d7a2d}));
+    foliage.position.set(tx,3.5,tz);threeScene.add(foliage);
+  }
+
+  // Build the actual house
+  build3DInterior(area,nf,plotW,plotD);
+
+  // Controls
+  setupMouseControls(canvas);
+
+  // Render loop
+  function animLoop(){
+    threeAnimId=requestAnimationFrame(animLoop);
+    if(is3DAnim){camAngle.theta+=0.006;updCam();}
+    threeRenderer.render(threeScene,threeCamera);
+  }
+  animLoop();
+}
+
+function build3DInterior(area,nf,plotW,plotD){
+  const sf=0.28,bw=plotW*sf,bd=plotD*sf,fh=3.4;
+
+  // Materials
+  const extWallMat=new THREE.MeshLambertMaterial({color:0xf0e8d8,side:THREE.DoubleSide}); // cream exterior
+  const intWallMat=new THREE.MeshLambertMaterial({color:0xf8f4ee,side:THREE.DoubleSide}); // light interior walls
+  const slabMat=new THREE.MeshLambertMaterial({color:0xe8e0d0});
+  const winMat=new THREE.MeshLambertMaterial({color:0x90c8e8,transparent:true,opacity:0.45,side:THREE.DoubleSide});
+  const winFrameMat=new THREE.MeshLambertMaterial({color:0xf5f0e8});
+  const doorMat=new THREE.MeshLambertMaterial({color:0x8b6234,side:THREE.DoubleSide});
+  const floorMat=new THREE.MeshLambertMaterial({color:0xd4c4a0});
+  const ceilMat=new THREE.MeshLambertMaterial({color:0xfafaf5,side:THREE.DoubleSide});
+  const roofMat=new THREE.MeshLambertMaterial({color:0xb05030});
+  const parapet=new THREE.MeshLambertMaterial({color:0xe8dcc8});
+  const stairMat=new THREE.MeshLambertMaterial({color:0xd8ceba});
+  const kitchenMat=new THREE.MeshLambertMaterial({color:0xc8e4c8});
+  const sofaMat=new THREE.MeshLambertMaterial({color:0x8090b0});
+  const bedMat=new THREE.MeshLambertMaterial({color:0xe8c8c0});
+
+  for(let fl=0;fl<nf;fl++){
+    const baseY=fl*fh;
+    const wallH=fh-0.3;
+
+    // Floor slab
+    const slab=new THREE.Mesh(new THREE.BoxGeometry(bw+0.4,0.3,bd+0.4),slabMat);
+    slab.position.set(0,baseY,0);slab.castShadow=true;slab.receiveShadow=true;threeScene.add(slab);
+
+    // Floor surface (inside)
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(bw-0.5,bd-0.5),floorMat);
+    floor.rotation.x=-Math.PI/2;floor.position.set(0,baseY+0.16,0);floor.receiveShadow=true;threeScene.add(floor);
+
+    // Ceiling
+    const ceil=new THREE.Mesh(new THREE.PlaneGeometry(bw-0.5,bd-0.5),ceilMat);
+    ceil.rotation.x=Math.PI/2;ceil.position.set(0,baseY+wallH+0.25,0);threeScene.add(ceil);
+
+    // EXTERIOR WALLS — front (Z+), back (Z-), left (X-), right (X+)
+    // Front wall with door/windows opening via segments
+    const frontWallParts=[
+      // left segment
+      {w:(bw/2-1.5),h:wallH,x:-(bw/2)+(bw/2-1.5)/2,y:baseY+wallH/2+0.15,z:bd/2,mat:extWallMat},
+      // right segment
+      {w:(bw/2-1.5),h:wallH,x:(bw/2)-(bw/2-1.5)/2,y:baseY+wallH/2+0.15,z:bd/2,mat:extWallMat},
+      // above door
+      {w:3.0,h:wallH-2.4,x:0,y:baseY+2.55+0.15+(wallH-2.4)/2,z:bd/2,mat:extWallMat},
+    ];
+    if(fl>0){
+      // upper floors: no door, just window openings
+      frontWallParts.length=0;
+      frontWallParts.push({w:bw,h:wallH,x:0,y:baseY+wallH/2+0.15,z:bd/2,mat:extWallMat});
+    }
+    frontWallParts.forEach(({w,h,x,y,z,mat})=>{
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.28),mat);
+      m.position.set(x,y,z);m.castShadow=true;threeScene.add(m);
+    });
+
+    // Back wall
+    const bkWall=new THREE.Mesh(new THREE.BoxGeometry(bw,wallH,0.28),extWallMat);
+    bkWall.position.set(0,baseY+wallH/2+0.15,-bd/2);bkWall.castShadow=true;threeScene.add(bkWall);
+
+    // Side walls (left & right)
+    const lWall=new THREE.Mesh(new THREE.BoxGeometry(0.28,wallH,bd),extWallMat);
+    lWall.position.set(-bw/2,baseY+wallH/2+0.15,0);lWall.castShadow=true;threeScene.add(lWall);
+    const rWall=new THREE.Mesh(new THREE.BoxGeometry(0.28,wallH,bd),extWallMat);
+    rWall.position.set(bw/2,baseY+wallH/2+0.15,0);rWall.castShadow=true;threeScene.add(rWall);
+
+    // INTERIOR WALLS — horizontal divider
+    const iw1=new THREE.Mesh(new THREE.BoxGeometry(bw*0.5,wallH*0.95,0.18),intWallMat);
+    iw1.position.set(-bw*0.24,baseY+wallH*0.47+0.15,bd*0.08);threeScene.add(iw1);
+    // vertical divider
+    const iw2=new THREE.Mesh(new THREE.BoxGeometry(0.18,wallH*0.95,bd*0.44),intWallMat);
+    iw2.position.set(0,baseY+wallH*0.47+0.15,-bd*0.27);threeScene.add(iw2);
+    // kitchen wall
+    const iw3=new THREE.Mesh(new THREE.BoxGeometry(bw*0.38,wallH*0.95,0.18),intWallMat);
+    iw3.position.set(bw*0.3,baseY+wallH*0.47+0.15,-bd*0.25);threeScene.add(iw3);
+
+    // WINDOWS — front
+    if(fl===0){
+      // Ground floor: two side windows on front
+      for(const wx of [-bw*0.32,bw*0.32]){
+        addWindow(wx,baseY+fh*0.5,bd/2+0.05,1.3,1.5,0,winMat,winFrameMat);
+      }
+      // Main door
+      const door=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.3,0.06),doorMat);
+      door.position.set(0,baseY+1.22,bd/2+0.05);threeScene.add(door);
+      // Door frame
+      const df=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.5,0.1),winFrameMat);
+      df.position.set(0,baseY+1.27,bd/2-0.02);threeScene.add(df);
+      // Door knob
+      const knob=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),new THREE.MeshLambertMaterial({color:0xd4aa30}));
+      knob.position.set(0.4,baseY+1.1,bd/2+0.1);threeScene.add(knob);
+    } else {
+      for(const wx of [-bw*0.3,0,bw*0.3]){
+        addWindow(wx,baseY+fh*0.52,bd/2+0.05,1.3,1.5,0,winMat,winFrameMat);
+      }
+    }
+    // Back windows
+    for(const wx of [-bw*0.3,bw*0.3]){
+      addWindow(wx,baseY+fh*0.5,-bd/2-0.05,1.2,1.4,Math.PI,winMat,winFrameMat);
+    }
+    // Side windows
+    for(const [side,rot] of [[-bw/2-0.05,Math.PI/2],[bw/2+0.05,-Math.PI/2]]){
+      for(const wz of [-bd*0.27,bd*0.2]){
+        addWindow(side,baseY+fh*0.5,wz,1.1,1.3,rot,winMat,winFrameMat);
+      }
+    }
+
+    // INTERIOR FURNITURE (ground floor only for clarity)
+    if(fl===0){
+      // Sofa in living room
+      const sofa=new THREE.Mesh(new THREE.BoxGeometry(2.8,0.55,0.95),sofaMat);sofa.position.set(-bw*0.22,baseY+0.43,-bd*0.1);threeScene.add(sofa);
+      const sofaBack=new THREE.Mesh(new THREE.BoxGeometry(2.8,0.65,0.2),sofaMat);sofaBack.position.set(-bw*0.22,baseY+0.68,-bd*0.1-0.37);threeScene.add(sofaBack);
+      // Coffee table
+      const table=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.08,0.6),new THREE.MeshLambertMaterial({color:0xa0784a}));table.position.set(-bw*0.22,baseY+0.45,-bd*0.05+0.7);threeScene.add(table);
+      const tleg=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.4,0.06),new THREE.MeshLambertMaterial({color:0x8b6234}));
+      for(const [lx,lz] of [[0.5,0.22],[0.5,-0.22],[-0.5,0.22],[-0.5,-0.22]]){const l=tleg.clone();l.position.set(-bw*0.22+lx,baseY+0.22,-bd*0.05+0.7+lz);threeScene.add(l);}
+      // Kitchen counter
+      const counter=new THREE.Mesh(new THREE.BoxGeometry(bw*0.35,0.9,0.6),kitchenMat);counter.position.set(bw*0.32,baseY+0.47,-bd*0.38);threeScene.add(counter);
+      const ctop=new THREE.Mesh(new THREE.BoxGeometry(bw*0.35+0.1,0.06,0.65),new THREE.MeshLambertMaterial({color:0x909090}));ctop.position.set(bw*0.32,baseY+0.93,-bd*0.38);threeScene.add(ctop);
+      // Stairs
+      for(let s=0;s<8;s++){const step=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.18,0.35),stairMat);step.position.set(bw*0.3,baseY+s*0.18+0.09,bd*0.2-s*0.35);threeScene.add(step);}
+    }
+    if(fl===1){
+      // Bed in master bedroom
+      const bed=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.45,2.4),bedMat);bed.position.set(-bw*0.24,baseY+0.3,-bd*0.28);threeScene.add(bed);
+      const bhead=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.7,0.15),new THREE.MeshLambertMaterial({color:0xd4a090}));bhead.position.set(-bw*0.24,baseY+0.68,-bd*0.28-1.2);threeScene.add(bhead);
+      // Pillow
+      const pillow=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.12,0.45),new THREE.MeshLambertMaterial({color:0xfdf0f0}));
+      for(const px of [-0.5,0.5]){const p=pillow.clone();p.position.set(-bw*0.24+px,baseY+0.53,-bd*0.28-0.8);threeScene.add(p);}
+      // Wardrobe
+      const ward=new THREE.Mesh(new THREE.BoxGeometry(0.55,2.1,1.8),new THREE.MeshLambertMaterial({color:0xc8b090}));ward.position.set(-bw/2+0.4,baseY+1.2,bd*0.35);threeScene.add(ward);
+      // Continue stairs
+      for(let s=0;s<8;s++){const step=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.18,0.35),stairMat);step.position.set(bw*0.3,baseY+s*0.18+0.09,bd*0.2-s*0.35);threeScene.add(step);}
+    }
+  }
+
+  // ROOF — pitched
+  const totalH=nf*fh;
+  // Flat parapet/border
+  const roofSlab=new THREE.Mesh(new THREE.BoxGeometry(bw+0.6,0.35,bd+0.6),new THREE.MeshLambertMaterial({color:0xd8ceba}));
+  roofSlab.position.set(0,totalH+0.17,0);roofSlab.castShadow=true;threeScene.add(roofSlab);
+  // Parapet walls
+  for(const [pw,pd,px,pz] of [[bw+0.6,0.22,0,bd/2+0.3],[bw+0.6,0.22,0,-bd/2-0.3],[0.22,bd,bw/2+0.3,0],[0.22,bd,-bw/2-0.3,0]]){
+    const par=new THREE.Mesh(new THREE.BoxGeometry(pw,0.9,pd),parapet);par.position.set(px,totalH+0.7,pz);par.castShadow=true;threeScene.add(par);
+  }
+  // Pitched roof sections
+  const roofGeo1=new THREE.BoxGeometry(bw+1.2,0.25,bd/2+0.8);
+  const r1=new THREE.Mesh(roofGeo1,roofMat);r1.position.set(0,totalH+1.35,bd/4);r1.rotation.x=-0.3;r1.castShadow=true;threeScene.add(r1);
+  const r2=new THREE.Mesh(roofGeo1,roofMat);r2.position.set(0,totalH+1.35,-bd/4);r2.rotation.x=0.3;r2.castShadow=true;threeScene.add(r2);
+  // Ridge
+  const ridge=new THREE.Mesh(new THREE.BoxGeometry(bw+1.4,0.2,0.35),roofMat);ridge.position.set(0,totalH+1.78,0);threeScene.add(ridge);
+
+  // Entrance steps
+  for(let s=0;s<3;s++){
+    const step=new THREE.Mesh(new THREE.BoxGeometry(3.0,0.18,0.42),new THREE.MeshLambertMaterial({color:0xd8d0c0}));
+    step.position.set(0,s*0.18-0.25,bd/2+0.28+s*0.42+0.21);threeScene.add(step);
+  }
+  // Entrance canopy
+  const canopy=new THREE.Mesh(new THREE.BoxGeometry(3.8,0.12,1.2),new THREE.MeshLambertMaterial({color:0xb05030}));
+  canopy.position.set(0,nf>1?fh*0.92:2.9,bd/2+0.65);threeScene.add(canopy);
+  // Canopy support pillars
+  for(const px of [-1.5,1.5]){const pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,canopy.position.y,8),new THREE.MeshLambertMaterial({color:0xe0d8c8}));pillar.position.set(px,canopy.position.y/2,bd/2+1.2);threeScene.add(pillar);}
+  // Perimeter fence
+  const fenceMat=new THREE.MeshLambertMaterial({color:0xe8e0d0});
+  const fp=bw/2+4,fdp=bd/2+4;
+  for(const [fw,fd,fx,fz] of [[bw+8,0.1,0,fdp],[bw+8,0.1,0,-fdp],[0.1,bd+8,fp,0],[0.1,bd+8,-fp,0]]){
+    const fence=new THREE.Mesh(new THREE.BoxGeometry(fw,1.0,fd),fenceMat);fence.position.set(fx,0.5,fz);threeScene.add(fence);
+  }
+}
+
+function addWindow(x,y,z,w,h,rotY,winMat,frameMat){
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(w+0.2,h+0.2,0.12),frameMat);
+  frame.position.set(x,y,z);frame.rotation.y=rotY;threeScene.add(frame);
+  const glass=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.06),winMat);
+  glass.position.set(x,y,z);glass.rotation.y=rotY;threeScene.add(glass);
+}
+
+function set3DView(mode){
+  document.querySelectorAll('.vtb').forEach(b=>b.classList.remove('on'));
+  g('v3d-'+mode).classList.add('on');
+  if(!threeScene)return;
+  if(mode==='xray'){
+    // Interior cut-away: make exterior walls semi-transparent
+    threeScene.traverse(o=>{
+      if(o.isMesh){
+        const c=o.material.color?o.material.color.getHex():0;
+        // Exterior wall colors (cream: 0xf0e8d8)
+        if(c===0xf0e8d8||c===0xe8dcc8){
+          o.material=o.material.clone();o.material.transparent=true;o.material.opacity=0.15;o.material.depthWrite=false;
+        } else {
+          o.material=o.material.clone();o.material.transparent=false;o.material.opacity=1;o.material.wireframe=false;o.material.depthWrite=true;
+        }
+      }
+    });
+  } else if(mode==='wire'){
+    threeScene.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.wireframe=true;o.material.transparent=false;o.material.opacity=1;o.material.depthWrite=true;}});
+  } else {
+    // Restore solid
+    threeScene.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.wireframe=false;o.material.transparent=o.material.color&&o.material.color.getHex()===0x90c8e8;o.material.opacity=o.material.transparent?0.45:1;o.material.depthWrite=!o.material.transparent;}});
+  }
+}
+function toggle3DAnim(){is3DAnim=!is3DAnim;const btn=g('rotateBtn');if(btn)btn.textContent=is3DAnim?'⏸ Stop Rotate':'▶ Auto Rotate';toast(is3DAnim?'Auto-rotate ON':'Auto-rotate OFF','info');}
+function reset3DCam(){camAngle={theta:0.6,phi:0.35,radius:55};updCam();}
+function updCam(){if(!threeCamera)return;const r=camAngle.radius,t=camAngle.theta,p=camAngle.phi;threeCamera.position.set(r*Math.sin(t)*Math.cos(p),r*Math.sin(p)+5,r*Math.cos(t)*Math.cos(p));threeCamera.lookAt(0,nf3D*1.7||5,0);}
+let nf3D=3;
+function setupMouseControls(canvas){
+  canvas.addEventListener('mousedown',e=>{mouse3D.isDown=true;mouse3D.isRight=e.button===2;mouse3D.lastX=e.clientX;mouse3D.lastY=e.clientY;e.preventDefault();});
+  window.addEventListener('mouseup',()=>mouse3D.isDown=false);
+  canvas.addEventListener('mousemove',e=>{
+    if(!mouse3D.isDown)return;
+    const dx=e.clientX-mouse3D.lastX,dy=e.clientY-mouse3D.lastY;
+    mouse3D.lastX=e.clientX;mouse3D.lastY=e.clientY;
+    if(mouse3D.isRight){threeCamera.position.x-=dx*0.05;threeCamera.position.y+=dy*0.05;threeCamera.lookAt(0,nf3D*1.7||5,0);}
+    else{camAngle.theta-=dx*0.008;camAngle.phi=Math.max(0.05,Math.min(Math.PI/2-0.05,camAngle.phi+dy*0.007));updCam();}
+  });
+  canvas.addEventListener('wheel',e=>{camAngle.radius=Math.max(15,Math.min(130,camAngle.radius+e.deltaY*0.05));updCam();},{passive:true});
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+/* ═══ EDITABLE SCHEDULE TABLE ═══ */
+function renderScheduleTable(schedule){
+  const tb=g('scheduleTbody');if(!tb)return;
+  tb.innerHTML=schedule.map((row,i)=>`
+    <tr>
+      <td><input value="${esc(row.week)}" style="width:50px;text-align:center;font-weight:700;color:var(--gold)"></td>
+      <td><input value="${esc(row.phase)}" style="font-weight:600"></td>
+      <td><textarea style="resize:none;min-height:38px;font-size:12px" rows="2">${esc(row.acts)}</textarea></td>
+      <td><input value="${esc(row.dur||'7 days')}" style="width:80px"></td>
+      <td><button onclick="this.closest('tr').remove()" style="background:var(--roseg);border:1px solid rgba(192,57,43,.3);color:var(--rose);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:Outfit,sans-serif">✕</button></td>
+    </tr>`).join('');
+}
+function addScheduleRow(){
+  const tb=g('scheduleTbody');if(!tb)return;
+  const rows=tb.querySelectorAll('tr');const lastW=rows.length?parseInt(rows[rows.length-1].querySelector('input').value)||0:0;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input value="${lastW+2}" style="width:50px;text-align:center;font-weight:700;color:var(--gold)"></td><td><input value="New Phase" style="font-weight:600"></td><td><textarea style="resize:none;min-height:38px;font-size:12px" rows="2">Add activities here</textarea></td><td><input value="7 days" style="width:80px"></td><td><button onclick="this.closest('tr').remove()" style="background:var(--roseg);border:1px solid rgba(192,57,43,.3);color:var(--rose);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:Outfit,sans-serif">✕</button></td>`;
+  tb.appendChild(tr);tr.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ═══ EDITABLE COST TABLE ═══ */
+function renderCostTable(d){
+  const tb=g('costTbody');if(!tb)return;
+  tb.innerHTML=d.costBreakdown.map((row,i)=>`
+    <tr>
+      <td><input value="${esc(row.item)}" style="font-weight:700;color:var(--ink)"></td>
+      <td><input value="${esc(row.desc)}" style="font-size:12px;color:var(--muted)"></td>
+      <td><input value="${Math.round(row.amt)}" type="number" style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--cyan);width:130px" oninput="recalcTotal()"></td>
+      <td><button onclick="this.closest('tr').remove();recalcTotal()" style="background:var(--roseg);border:1px solid rgba(192,57,43,.3);color:var(--rose);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:Outfit,sans-serif">✕</button></td>
+    </tr>`).join('');
+  // total row
+  const totalRow=document.createElement('tr');
+  totalRow.id='costTotalRow';
+  totalRow.innerHTML=`<td colspan="2" style="font-weight:800;font-size:14px;color:var(--gold)">💰 Total Project Cost</td><td id="costTotalVal" style="font-family:'JetBrains Mono',monospace;font-weight:800;font-size:14px;color:var(--gold)">${fmt(d.costs.total)}</td><td></td>`;
+  tb.appendChild(totalRow);
+}
+function recalcTotal(){
+  const inputs=g('costTbody').querySelectorAll('input[type=number]');
+  let total=0;inputs.forEach(inp=>total+=parseFloat(inp.value)||0);
+  const tv=g('costTotalVal');if(tv)tv.textContent=fmt(total);
+}
+function addCostRow(){
+  const tb=g('costTbody');if(!tb)return;
+  const totalRow=g('costTotalRow');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input value="New Item" style="font-weight:700;color:var(--ink)"></td><td><input value="Description" style="font-size:12px;color:var(--muted)"></td><td><input value="0" type="number" style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--cyan);width:130px" oninput="recalcTotal()"></td><td><button onclick="this.closest('tr').remove();recalcTotal()" style="background:var(--roseg);border:1px solid rgba(192,57,43,.3);color:var(--rose);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:Outfit,sans-serif">✕</button></td>`;
+  if(totalRow)tb.insertBefore(tr,totalRow);else tb.appendChild(tr);
+  recalcTotal();
+}
+
+/* ═══ CLIMATE + MATERIALS ═══ */
+const CLIMATE_DATA={
+  hot:{label:'Hot & Dry',ico:'🔥',cls:'cb-hot',msg:'High temperature — recommending heat-resistant, low thermal-conductivity materials.'},
+  warm:{label:'Warm',ico:'☀️',cls:'cb-moderate',msg:'Warm climate. Standard materials work well. Consider reflective roof coatings.'},
+  moderate:{label:'Moderate',ico:'🌤',cls:'cb-moderate',msg:'Ideal construction conditions. Widest material choice at best quality/cost ratios.'},
+  cold:{label:'Cold',ico:'❄️',cls:'cb-cold',msg:'Cold climate — recommending high-insulation materials to retain heat.'},
+  humid:{label:'Hot & Humid',ico:'💧',cls:'cb-humid',msg:'High humidity — recommending moisture-resistant, anti-fungal materials.'},
+};
+const ALL_MATERIALS={
+  foundation:[
+    {id:'f1',name:'M20 Concrete',sub:'Standard grade for footings',ico:'🪨',tags:['Foundation','Durable'],price:4800,unit:'m³',qty_per_sqyd:.8,quality:4,cost_rank:1,recommended_for:['moderate','warm'],note:'Best cost/quality for standard loads'},
+    {id:'f2',name:'M25 Concrete',sub:'High-strength for heavy structures',ico:'🪨',tags:['Foundation','Heavy Load'],price:5600,unit:'m³',qty_per_sqyd:.8,quality:5,cost_rank:2,recommended_for:['hot','cold','humid'],note:'Superior strength, ideal for 3+ floors'},
+    {id:'f3',name:'Stone Aggregate',sub:'Natural stone rubble masonry',ico:'🪨',tags:['Eco-Friendly','Low Cost'],price:2800,unit:'m³',qty_per_sqyd:1.0,quality:3,cost_rank:0,recommended_for:['moderate'],note:'Lowest cost, good for G+1 buildings'},
+  ],
+  walls:[
+    {id:'w1',name:'Red Clay Brick',sub:'Traditional fired brick masonry',ico:'🧱',tags:['Classic','Breathable'],price:7,unit:'brick',qty_per_sqyd:480,quality:3,cost_rank:0,recommended_for:['moderate','warm'],note:'Excellent breathability, natural insulation'},
+    {id:'w2',name:'Fly Ash Brick (AAC)',sub:'Lightweight autoclaved concrete',ico:'🧱',tags:['Lightweight','Eco','Insulating'],price:9,unit:'brick',qty_per_sqyd:420,quality:4,cost_rank:1,recommended_for:['hot','humid'],note:'30% lighter, better heat insulation'},
+    {id:'w3',name:'CLC Block',sub:'Cellular lightweight concrete',ico:'🧱',tags:['Thermal','Sound-proof'],price:35,unit:'block',qty_per_sqyd:120,quality:5,cost_rank:2,recommended_for:['cold'],note:'Superior thermal insulation for cold climates'},
+    {id:'w4',name:'AAC Block (Porotherm)',sub:'High-precision hollow ceramic block',ico:'🧱',tags:['Precision','Fast-Build'],price:42,unit:'block',qty_per_sqyd:100,quality:5,cost_rank:2,recommended_for:['hot','humid'],note:'Fast laying, excellent moisture resistance'},
+  ],
+  roofing:[
+    {id:'r1',name:'RCC Flat Roof',sub:'Reinforced cement concrete slab',ico:'🏠',tags:['Durable','Load-Bearing'],price:420,unit:'sqft',qty_per_sqyd:9,quality:5,cost_rank:2,recommended_for:['hot','warm','moderate'],note:'Best durability, multi-storey compatible'},
+    {id:'r2',name:'Mangalore Tile',sub:'Traditional clay roof tile',ico:'🏠',tags:['Classic','Ventilated'],price:28,unit:'tile',qty_per_sqyd:18,quality:3,cost_rank:0,recommended_for:['humid','warm'],note:'Natural ventilation, ideal for coastal areas'},
+    {id:'r3',name:'Metal Sheet (Galvalume)',sub:'Zinc-aluminum coated metal',ico:'🏠',tags:['Lightweight','Corrosion-Resistant'],price:180,unit:'sqft',qty_per_sqyd:9,quality:4,cost_rank:1,recommended_for:['cold','humid'],note:'Excellent in cold/humid — prevents damage'},
+    {id:'r4',name:'Green Roof System',sub:'Waterproof membrane + soil layer',ico:'🌿',tags:['Eco','Insulating','Premium'],price:380,unit:'sqft',qty_per_sqyd:9,quality:5,cost_rank:3,recommended_for:['hot'],note:'Reduces roof temp by 8-10°C in hot climates'},
+  ],
+  insulation:[
+    {id:'i1',name:'EPS Foam Board',sub:'Expanded polystyrene insulation',ico:'🧊',tags:['Thermal','Lightweight'],price:45,unit:'sqft',qty_per_sqyd:9,quality:4,cost_rank:1,recommended_for:['cold','hot'],note:'Reduces heating/cooling costs by 25%'},
+    {id:'i2',name:'Glass Wool',sub:'Mineral fiber thermal insulation',ico:'🧊',tags:['Sound-proof','Thermal'],price:38,unit:'sqft',qty_per_sqyd:9,quality:4,cost_rank:1,recommended_for:['cold'],note:'Excellent thermal + acoustic insulation'},
+    {id:'i3',name:'Waterproof Membrane',sub:'Bitumen-based waterproofing',ico:'💧',tags:['Waterproof','Anti-Fungal'],price:55,unit:'sqft',qty_per_sqyd:9,quality:5,cost_rank:2,recommended_for:['humid'],note:'Essential for monsoon and coastal areas'},
+  ],
+  flooring:[
+    {id:'fl1',name:'Vitrified Tile 600x600',sub:'Polished porcelain floor tile',ico:'⬜',tags:['Durable','Easy-Clean'],price:55,unit:'sqft',qty_per_sqyd:9,quality:4,cost_rank:1,recommended_for:['all'],note:'Best value premium flooring, scratch resistant'},
+    {id:'fl2',name:'Cement Flooring (IPS)',sub:'In-situ polished cement surface',ico:'⬜',tags:['Economical','Durable'],price:18,unit:'sqft',qty_per_sqyd:9,quality:3,cost_rank:0,recommended_for:['all'],note:'Lowest cost, excellent for commercial'},
+    {id:'fl3',name:'Marble Flooring',sub:'Natural marble polished slab',ico:'⬜',tags:['Premium','Cool'],price:130,unit:'sqft',qty_per_sqyd:9,quality:5,cost_rank:3,recommended_for:['hot'],note:'Naturally cool — ideal for hot climates'},
+    {id:'fl4',name:'Anti-Skid Ceramic Tile',sub:'Textured ceramic for wet areas',ico:'⬜',tags:['Safe','Moisture-Resistant'],price:40,unit:'sqft',qty_per_sqyd:9,quality:4,cost_rank:1,recommended_for:['humid'],note:'Essential for humid areas and bathrooms'},
+  ],
+};
+let selectedMaterials={},currentClimate='moderate',currentMatCat='all';
+
+function climateCheck(){
+  const temp=parseFloat(g('iTemp').value),humid=g('iHumid')?.value,season=g('iSeason')?.value;
+  if(isNaN(temp)&&!g('iCity').value.trim())return;
+  let climate='moderate';
+  if(!isNaN(temp)){if(temp>=35||(humid==='humid'||humid==='very-humid'))climate=temp>=30&&(humid==='humid'||humid==='very-humid')?'humid':'hot';else if(temp>=25)climate='warm';else if(temp>=15)climate='moderate';else climate='cold';}
+  else if(humid==='humid'||humid==='very-humid')climate='humid';
+  if(season==='monsoon')climate='humid';if(season==='winter')climate='cold';
+  currentClimate=climate;
+  const cd=CLIMATE_DATA[climate]||CLIMATE_DATA.moderate;
+  g('climateResult').style.display='block';
+  g('climateBadge').innerHTML=`<span class="climate-badge-sm ${cd.cls}">${cd.ico} ${cd.label}</span>`;
+  g('climateMsg').textContent=cd.msg;
+  renderMaterialsSection(climate);
+}
+function getClimateScore(mat,climate){if(mat.recommended_for.includes('all')||mat.recommended_for.includes(climate))return 100;return 40;}
+function setMatCat(cat,btn){currentMatCat=cat;document.querySelectorAll('.mat-cat-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderMaterialsSection(currentClimate);}
+function renderMaterialsSection(climate){
+  const area=parseFloat(g('iArea').value)||1000;
+  const nf=parseFloors(g('iFloors').value||'G+2');
+  const sortBy=g('matSort')?.value||'climate';
+  const categories=[{key:'foundation',label:'Foundation Materials',ico:'🪨'},{key:'walls',label:'Wall / Masonry Materials',ico:'🧱'},{key:'roofing',label:'Roofing Materials',ico:'🏠'},{key:'insulation',label:'Insulation & Waterproofing',ico:'🧊'},{key:'flooring',label:'Flooring Materials',ico:'⬜'}];
+  const filtered=currentMatCat==='all'?categories:categories.filter(c=>c.key===currentMatCat);
+  let html='';
+  for(const cat of filtered){
+    let mats=[...ALL_MATERIALS[cat.key]].map(m=>({...m,score:getClimateScore(m,climate)}));
+    if(sortBy==='price_low')mats.sort((a,b)=>a.price-b.price);
+    else if(sortBy==='price_high')mats.sort((a,b)=>b.price-a.price);
+    else if(sortBy==='quality')mats.sort((a,b)=>b.quality-a.quality);
+    else mats.sort((a,b)=>b.score-a.score||a.cost_rank-b.cost_rank);
+    html+=`<div><div class="mat-section-title">${cat.ico} ${cat.label}</div><div class="mat-cards-grid">`;
+    for(const m of mats){
+      const sel=selectedMaterials[cat.key]?.id===m.id;
+      const rec=m.score===100;
+      const qty=Math.ceil(m.qty_per_sqyd*area*nf);
+      html+=`<div class="mat-card${sel?' selected':''}${rec?' recommended':''}" onclick="toggleMat('${cat.key}','${m.id}',this)">
+        <div class="mat-top"><div class="mat-ico">${m.ico}</div><div><div class="mat-name">${m.name}</div><div class="mat-sub">${m.sub}</div></div><div class="mat-check">${sel?'✓':''}</div></div>
+        <div class="mat-tags">${m.tags.map(t=>`<span class="tag ${rec?'g':''}">${t}</span>`).join('')}</div>
+        <div class="mat-price-row"><span class="mat-price">₹${m.price}/${m.unit}</span><span style="font-size:10px;color:var(--muted)">Est: ${qty.toLocaleString()} ${m.unit}</span></div>
+        <div class="mat-note">${m.note}</div></div>`;
+    }
+    html+='</div></div>';
+  }
+  g('matContent').innerHTML=html;
+  updateMatSummary();
+}
+function toggleMat(catKey,matId,el){
+  const mat=Object.values(ALL_MATERIALS).flat().find(m=>m.id===matId);
+  if(!mat)return;
+  if(selectedMaterials[catKey]?.id===matId){
+    delete selectedMaterials[catKey];
+    el.classList.remove('selected');el.querySelector('.mat-check').textContent='';
+  } else {
+    document.querySelectorAll(`[onclick*="'${catKey}'"]`).forEach(e=>{e.classList.remove('selected');const c=e.querySelector('.mat-check');if(c)c.textContent='';});
+    selectedMaterials[catKey]=mat;el.classList.add('selected');el.querySelector('.mat-check').textContent='✓';
+  }
+  updateMatSummary();
+  const cnt=Object.keys(selectedMaterials).length;
+  const el2=g('matSelCount');if(el2)el2.textContent=cnt+' selected';
+}
+function updateMatSummary(){
+  const area=parseFloat(g('iArea').value)||1000,nf=parseFloors(g('iFloors').value||'G+2');
+  const entries=Object.entries(selectedMaterials);
+  if(!entries.length){g('matSummaryRows').innerHTML='<div style="color:var(--muted2);font-size:12px">No materials selected yet</div>';return;}
+  let total=0;
+  const rows=entries.map(([k,m])=>{const qty=Math.ceil(m.qty_per_sqyd*area*nf);const cost=qty*m.price;total+=cost;return`<div class="ms-row"><span>${m.name}</span><span class="ms-v">${fmt(cost)}</span></div>`;}).join('');
+  g('matSummaryRows').innerHTML=rows+`<div class="ms-row"><span>Total</span><span>${fmt(total)}</span></div>`;
+}
+
+/* ═══ MERCHANTS — with selected materials highlight ═══ */
+const MAT_KEYWORDS={
+  'M20 Concrete':['cement','full'],'M25 Concrete':['cement','full'],'Stone Aggregate':['full'],
+  'Red Clay Brick':['bricks','full'],'Fly Ash Brick (AAC)':['bricks','full'],'CLC Block':['bricks','full'],'AAC Block (Porotherm)':['bricks','full'],
+  'RCC Flat Roof':['cement','full'],'Mangalore Tile':['tiles','full'],'Metal Sheet (Galvalume)':['steel','full'],'Green Roof System':['full'],
+  'EPS Foam Board':['full'],'Glass Wool':['full'],'Waterproof Membrane':['full'],
+  'Vitrified Tile 600x600':['tiles','full'],'Cement Flooring (IPS)':['cement','full'],'Marble Flooring':['tiles','full'],'Anti-Skid Ceramic Tile':['tiles','full']
+};
+const MERCHANTS=[
+  {id:'m1',name:'Ramaiah Building Materials',owner:'K. Ramaiah',phone:'+91 98400 12345',alt:'+91 44-2345 6789',address:'#12, NH-44, Dilsukhnagar, Hyderabad, Telangana – 500060',cats:['cement','full'],accent:'#d4860a',ico:'🏗',badge:'Verified Dealer',rating:4.8,reviews:234,est:2004,mats:[{n:'UltraTech OPC 53 Cement',p:'₹420/bag',matId:'f1'},{n:'ACC PPC Cement',p:'₹395/bag'},{n:'Birla Gold Cement',p:'₹415/bag'},{n:'M20 Ready-Mix Concrete',p:'₹4,800/m³',matId:'f1'},{n:'TMT Fe500 Steel Bar',p:'₹62,000/ton'},{n:'Fly Ash Bricks',p:'₹9/brick',matId:'w2'}],desc:'Leading supplier since 2004. Bulk discounts for 500+ bags. Free delivery within Hyderabad.'},
+  {id:'m2',name:'Sri Lakshmi Steel Traders',owner:'T. Venkat Rao',phone:'+91 97010 45678',alt:'+91 40-2789 3456',address:'Plot 45, IDA Nacharam, Hyderabad, Telangana – 500076',cats:['steel'],accent:'#0078d4',ico:'⚙️',badge:'ISI Certified',rating:4.6,reviews:189,est:2010,mats:[{n:'TATA Tiscon TMT Fe500D',p:'₹63,500/ton'},{n:'JSW Steel Fe550',p:'₹64,200/ton'},{n:'SAIL TMT Fe500',p:'₹61,800/ton'},{n:'MS Hollow Square Pipe',p:'₹78,000/ton'},{n:'Galvalume Roofing Sheet',p:'₹185/sqft',matId:'r3'},{n:'Stainless Steel Railing',p:'₹320/rft'}],desc:'ISI certified steel with quality certificates. Cutting & bending service available on-site.'},
+  {id:'m3',name:'Global Tiles & Flooring Hub',owner:'Suresh Gupta',phone:'+91 95501 23456',alt:'+91 80-4567 8901',address:'#234, MG Road, Bengaluru, Karnataka – 560001',cats:['tiles'],accent:'#0a7c4f',ico:'⬜',badge:'1000+ Designs',rating:4.7,reviews:312,est:2015,mats:[{n:'Kajaria Vitrified Tile 600×600',p:'₹55/sqft',matId:'fl1'},{n:'Nitco Polished Marble Tile',p:'₹130/sqft',matId:'fl3'},{n:'RAK Anti-Skid Ceramic',p:'₹42/sqft',matId:'fl4'},{n:'Kajaria GVT Wood Plank',p:'₹72/sqft'},{n:'Italian Marble (Imported)',p:'₹280/sqft'},{n:'Epoxy Tile Grout 1kg',p:'₹380/kg'}],desc:'Over 1000 tile designs in stock. Expert interior design consultation and installation team.'},
+  {id:'m4',name:'New India Bricks & Blocks',owner:'Mahesh Patel',phone:'+91 98220 67890',alt:'+91 22-2890 3456',address:'Kirol Road, Vidyavihar West, Mumbai, Maharashtra – 400086',cats:['bricks','cement','full'],accent:'#6d28d9',ico:'🧱',badge:'Pan-India Supply',rating:4.5,reviews:445,est:1999,mats:[{n:'Red Clay Brick (Wire Cut)',p:'₹7.50/brick',matId:'w1'},{n:'AAC Block 600x200x200mm',p:'₹42/block',matId:'w4'},{n:'CLC Lightweight Block',p:'₹38/block',matId:'w3'},{n:'Porotherm Smart Brick',p:'₹28/piece'},{n:'Hollow Concrete Block',p:'₹35/block'},{n:'Sand-Lime Brick',p:'₹9/brick'}],desc:'Family business since 1999. Largest brick stockyard in Mumbai. Eco-friendly and lightweight blocks.'},
+  {id:'m5',name:'Chennai Waterproofing Solutions',owner:'Dr. P. Krishnaswamy',phone:'+91 94445 56789',alt:'+91 44-4567 2345',address:'#89, Anna Salai, Guindy, Chennai, Tamil Nadu – 600032',cats:['full'],accent:'#c0392b',ico:'💧',badge:'ISO 9001',rating:4.9,reviews:178,est:2008,mats:[{n:'STP Waterproofing Membrane',p:'₹58/sqft',matId:'i3'},{n:'EPS Foam Insulation 50mm',p:'₹47/sqft',matId:'i1'},{n:'Glass Wool Insulation Roll',p:'₹40/sqft',matId:'i2'},{n:'Bitumen Primer 20L',p:'₹2,200/drum'},{n:'Crystalline Waterproof Compound',p:'₹180/kg'},{n:'Injection Grouting Chemical',p:'₹450/kg'}],desc:'ISO 9001 certified. Specialised in waterproofing & insulation. 10-year performance warranty.'},
+  {id:'m6',name:'Rajasthan Marble Palace',owner:'Devendra Singh Shekhawat',phone:'+91 98290 78901',alt:'+91 141-234 5678',address:'Marble Market, Kishangarh, Ajmer, Rajasthan – 305802',cats:['tiles'],accent:'#b45309',ico:'💎',badge:'Direct from Mines',rating:4.9,reviews:567,est:1985,mats:[{n:'Makrana White Marble',p:'₹120/sqft',matId:'fl3'},{n:'Pink Rajasthan Sandstone',p:'₹85/sqft'},{n:'Black Granite (Raw Silk)',p:'₹95/sqft'},{n:'Kota Stone (Natural)',p:'₹28/sqft'},{n:'Imported Italian Statuario',p:'₹350/sqft'},{n:'Dharmeta Grey Marble',p:'₹75/sqft'}],desc:'Directly sourced from Kishangarh quarries — lowest prices. 35+ years exporting marble worldwide.'},
+  {id:'m7',name:'Atharv Construction Supply Co.',owner:'Nitin Kulkarni',phone:'+91 96236 89012',alt:'+91 20-2789 0123',address:'Bhosari MIDC Phase 2, Pune, Maharashtra – 411026',cats:['cement','steel','full'],accent:'#d4860a',ico:'🏚',badge:'Trusted Since 2001',rating:4.6,reviews:298,est:2001,mats:[{n:'M25 Ready-Mix Concrete',p:'₹5,600/m³',matId:'f2'},{n:'UltraTech Cement OPC 43',p:'₹400/bag'},{n:'Vizag Steel TMT Fe500D',p:'₹62,500/ton'},{n:'Reinforcement Bar 10mm',p:'₹65/kg'},{n:'Binding Wire 25kg coil',p:'₹1,900/coil'},{n:'River Sand per Brass',p:'₹3,800/brass'}],desc:'One-stop supplier in Pune. Fleet of 12 trucks for same-day bulk delivery across Maharashtra.'},
+  {id:'m8',name:'EcoBuild Materials Delhi',owner:'Amit Sharma',phone:'+91 99100 34567',alt:'+91 11-4567 9012',address:'Okhla Industrial Area Phase III, New Delhi – 110020',cats:['bricks','full'],accent:'#0a7c4f',ico:'🌿',badge:'Eco Certified',rating:4.7,reviews:201,est:2012,mats:[{n:'AAC Block (Eco Grade)',p:'₹40/block',matId:'w4'},{n:'Fly Ash Brick Low Carbon',p:'₹8.5/brick',matId:'w2'},{n:'Green Roof Membrane System',p:'₹390/sqft',matId:'r4'},{n:'Hollow Clay Roof Tile',p:'₹30/tile',matId:'r2'},{n:'Bamboo Composite Panel',p:'₹220/sqft'},{n:'Solar Reflective Roof Paint',p:'₹450/ltr'}],desc:"Delhi's first LEED-certified store. Specialises in sustainable and low-carbon construction products."},
+];
+
+function renderSelectedMaterialsBanner(){
+  const el=g('selectedMaterialsBanner');if(!el)return;
+  const entries=Object.values(selectedMaterials);
+  if(!entries.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="merch-selected-banner">
+    <div class="msb-title">🛒 Your selected materials:</div>
+    <div class="msb-tags">${entries.map(m=>`<span class="msb-tag">${m.ico} ${m.name}</span>`).join('')}</div>
+    <span style="font-size:12px;color:var(--muted)">Highlighted merchants stock your materials</span>
+  </div>`;
+}
+
+function renderMerchants(filter){
+  const filtered=filter==='all'?MERCHANTS:MERCHANTS.filter(m=>m.cats.includes(filter));
+  const cnt=g('mfCount');if(cnt)cnt.textContent=filtered.length+' merchant'+(filtered.length!==1?'s':'');
+  // get selected material IDs
+  const selIds=new Set(Object.values(selectedMaterials).map(m=>m.id));
+  g('merchGrid').innerHTML=filtered.map(m=>{
+    const hasSelectedMat=m.mats.some(mat=>mat.matId&&selIds.has(mat.matId));
+    return`<div class="merch-card${hasSelectedMat?' merch-card-match':''}">
+      ${hasSelectedMat?`<div style="background:linear-gradient(90deg,rgba(10,124,79,0.15),transparent);border-bottom:2px solid rgba(10,124,79,0.3);padding:5px 14px;font-size:11px;font-weight:700;color:var(--green)">✔ Stocks your selected materials</div>`:''}
+      <div class="merch-accent-bar" style="background:linear-gradient(90deg,${m.accent},${m.accent}66)"></div>
+      <div class="merch-body">
+        <div class="merch-head">
+          <div class="merch-icon" style="background:${m.accent}18;border-color:${m.accent}44">${m.ico}</div>
+          <div class="merch-info">
+            <div class="merch-badge">✔ ${m.badge}</div>
+            <h3>${m.name}</h3>
+            <div class="merch-est">${m.owner} · Est. ${m.est}</div>
+          </div>
+        </div>
+        <div class="merch-contacts">
+          <div class="mc-item"><div class="mc-label">📞 Phone</div><div class="mc-val"><a href="tel:${m.phone}">${m.phone}</a></div></div>
+          <div class="mc-item"><div class="mc-label">📱 Alt</div><div class="mc-val"><a href="tel:${m.alt}">${m.alt}</a></div></div>
+          <div class="mc-item mc-address"><div class="mc-label">📍 Address</div><div class="mc-val" style="font-size:11px">${m.address}</div></div>
+        </div>
+        <div class="merch-mats-title">Materials & Pricing</div>
+        <div class="merch-mats">${m.mats.map(x=>{const hi=x.matId&&selIds.has(x.matId);return`<div class="mm-row${hi?' highlight':''}">${hi?'<span style="font-size:9px;color:var(--green);margin-right:4px">★</span>':''}<span class="mm-name">${x.n}</span><span class="mm-price">${x.p}</span></div>`;}).join('')}</div>
+        <div class="merch-desc">${m.desc}</div>
+        <div class="merch-footer">
+          <div style="display:flex;align-items:center"><span class="merch-stars">${'★'.repeat(Math.floor(m.rating))}${'☆'.repeat(5-Math.floor(m.rating))}</span><span class="merch-rating">&nbsp;${m.rating} (${m.reviews})</span></div>
+          <a class="merch-call" href="tel:${m.phone}">📞 Call Now</a>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterMerch(filter,btn){
+  document.querySelectorAll('.mf-chip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');renderMerchants(filter);
+}
+
+/* ═══ PROJECTS ═══ */
+async function saveProj(){
+  if(!lastResult||!lastInput){toast('Generate a plan first.','bad');return;}
+  const name=g('iPName').value.trim()||'Project '+new Date().toLocaleDateString('en-IN');
+  const ps=LocalDB.projects();
+  ps.unshift({id:'pj'+Date.now(),userId:CU?.id,name,...lastInput,created:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})});
+  LocalDB.saveProjects(ps);toast('Project saved! 💾','ok');loadRecentProjects();
+}
+function loadRecentProjects(){
+  const all=LocalDB.projects().filter(p=>p.userId===CU?.id).slice(0,3);
+  const el=g('recentProjects');if(!el)return;
+  if(!all.length){el.innerHTML='<div style="color:var(--muted2);font-size:12px">No saved projects yet.</div>';return;}
+  el.innerHTML=all.map(p=>`<div style="padding:7px 0;border-bottom:1px solid var(--border)">
+    <div style="font-weight:700;font-size:13px;color:var(--ink)">${esc(p.name)}</div>
+    <div style="font-size:11px;color:var(--muted)">${p.area}sqy · ${p.floors} · ${p.created||''}</div>
+    <button onclick='loadProj(${JSON.stringify(p)})' style="background:var(--goldg);border:1.5px solid var(--goldgg);color:var(--gold);border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;margin-top:4px;font-family:Outfit,sans-serif">Load →</button>
+  </div>`).join('');
+}
+function loadProj(p){
+  parsedP={raw:p.prompt||'',area:p.area,floors:p.floors,nf:parseFloors(p.floors),days:p.days,city:p.city,temp:parseFloat(p.temp)||null,humidity:'moderate',ok:true};
+  if(p.city)g('iCity').value=p.city;if(p.temp)g('iTemp').value=p.temp;if(p.area)g('iArea').value=p.area;if(p.floors)g('iFloors').value=p.floors;
+  g('nextToDesign').disabled=false;updatePipStats(parsedP);generatePlan(parsedP);toast('Project loaded!','ok');
+}
+
+/* ═══ UTILS ═══ */
+const g=id=>document.getElementById(id);
+const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let _tt;
+function toast(msg,type='ok'){const el=g('toast');el.textContent=msg;el.className=type;el.classList.remove('hidden');clearTimeout(_tt);_tt=setTimeout(()=>el.classList.add('hidden'),3600);}
+function resetAll(){
+  parsedP=null;lastResult=null;lastInput=null;selectedMaterials={};currentClimate='moderate';nf3D=3;
+  if(threeAnimId)cancelAnimationFrame(threeAnimId);
+  if(threeRenderer){try{threeRenderer.dispose();}catch(e){}threeRenderer=null;}
+  const cb=g('chatBox');if(cb)cb.innerHTML='<div class="msg-ai"><div class="ai-ico">🏗</div><div class="ai-bub">Welcome to <strong>BuildAI Pro</strong>! Describe your project to get started.</div></div>';
+  const pr=g('parsedResult');if(pr)pr.innerHTML='';
+  const nd=g('nextToDesign');if(nd)nd.disabled=true;
+  const pi=g('pipStats');if(pi)pi.innerHTML='<div style="text-align:center;padding:18px 0;color:var(--muted2);font-size:13px">Enter a prompt to see details</div>';
+  const tl=g('threeLoading');if(tl){tl.style.display='flex';tl.textContent='Generate a plan to see the 3D model';}
+  const ms=g('matSelCount');if(ms)ms.textContent='0 selected';
+}
+</script>
+</body>
+</html>
